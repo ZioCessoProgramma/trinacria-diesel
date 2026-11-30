@@ -10,8 +10,7 @@
 #include "Transform.h"
 #include "GLFW/glfw3.h"
 #include "Trinacria/FrameBuffer.h"
-
-#include <GLFW/glfw3.h>
+#include "Buffer.h"
 
 namespace TRCN_CORE_NAMESPACE
 {
@@ -239,8 +238,8 @@ namespace TRCN_CORE_NAMESPACE
 
 		static std::vector<Vertex> _triangleBuffer;
 
-		static uint32_t _vao, _vbo, _ebo;
-		static uint32_t _triangleVao, _triangleVbo;
+	    inline static OpenGLBuffer _openGLBuffer;
+	    inline static OpenGLBuffer _triangleOpenGLBuffer;
 
 		static std::vector<std::pair<Texture*, uint32_t>> _textures;
 

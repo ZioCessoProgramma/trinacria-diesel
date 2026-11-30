@@ -20,15 +20,10 @@
 std::vector<TRCN_CORE_NAMESPACE::Vertex> TRCN_CORE_NAMESPACE::Renderer::_quadBuffer;
 std::vector<uint32_t> TRCN_CORE_NAMESPACE::Renderer::_quadIndexBuffer;
 
-uint32_t TRCN_CORE_NAMESPACE::Renderer::_vao;
-uint32_t TRCN_CORE_NAMESPACE::Renderer::_vbo;
-uint32_t TRCN_CORE_NAMESPACE::Renderer::_ebo;
-
 TRCN_CORE_NAMESPACE::Shader TRCN_CORE_NAMESPACE::Renderer::ShaderProgram;
 
 std::vector<TRCN_CORE_NAMESPACE::Vertex> TRCN_CORE_NAMESPACE::Renderer::_triangleBuffer;
-uint32_t TRCN_CORE_NAMESPACE::Renderer::_triangleVbo;
-uint32_t TRCN_CORE_NAMESPACE::Renderer::_triangleVao;
+
 
 std::vector<std::pair<TRCN_CORE_NAMESPACE::Texture*, uint32_t>> TRCN_CORE_NAMESPACE::Renderer::_textures;
 
@@ -41,18 +36,14 @@ TRCN_CORE_NAMESPACE::Texture TRCN_CORE_NAMESPACE::Renderer::_colorAttachment;
 
 void TRCN_CORE_NAMESPACE::Renderer::Init(const glm::vec2& windowDimensions, GLFWwindow* window, bool antiAliasing)
 {
-    glGenVertexArrays(1, &_vao);
-    glBindVertexArray(_vao);
-
-    glGenBuffers(1, &_vbo);
-    glBindBuffer(GL_ARRAY_BUFFER, _vbo);
+    _openGLBuffer.Generate();
+    _openGLBuffer.BindAll();
 
     glBufferData(GL_ARRAY_BUFFER, MaxQuadVertices * sizeof(Vertex), nullptr, GL_DYNAMIC_DRAW);
 
-    glGenBuffers(1, &_ebo);
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, _ebo);
+    OpenGLBuffer::VBOBufferData(MaxQuadVertices * sizeof(Vertex), nullptr, GL_DYNAMIC_DRAW);
 
-    glBufferData(GL_ELEMENT_ARRAY_BUFFER, MaxQuadIndices * sizeof(uint32_t), nullptr, GL_DYNAMIC_DRAW);
+    OpenGLBuffer::EBOBufferData(MaxQuadIndices * sizeof(uint32_t), nullptr, GL_DYNAMIC_DRAW);
 
     attribPointer(0, 2, GL_FLOAT, sizeof(TRCN_CORE_NAMESPACE::Vertex),
         (void*)offsetof(TRCN_CORE_NAMESPACE::Vertex, Position));
@@ -76,13 +67,10 @@ void TRCN_CORE_NAMESPACE::Renderer::Init(const glm::vec2& windowDimensions, GLFW
 
     // triangle setup
 
-    glGenVertexArrays(1, &_triangleVao);
-    glBindVertexArray(_triangleVao);
+    _triangleOpenGLBuffer.Generate(false);
+    _triangleOpenGLBuffer.BindAll();
 
-    glGenBuffers(1, &_triangleVbo);
-    glBindBuffer(GL_ARRAY_BUFFER, _triangleVbo);
-
-    glBufferData(GL_ARRAY_BUFFER, MaxTrianglesVertices * sizeof(Vertex), nullptr, GL_DYNAMIC_DRAW);
+    OpenGLBuffer::VBOBufferData(MaxTrianglesVertices * sizeof(Vertex), nullptr, GL_DYNAMIC_DRAW);
 
     attribPointer(0, 2, GL_FLOAT, sizeof(TRCN_CORE_NAMESPACE::Vertex), (void*)offsetof(TRCN_CORE_NAMESPACE::Vertex, Position));
 
@@ -391,11 +379,11 @@ void Trinacria::DSL::Renderer::drawHelper(float zoom, const glm::vec2& windowDim
     ShaderProgram.Bind();
     ShaderProgram.SetUniformMat4("u_View", viewProjection);
 
-    glBindVertexArray(_vao);
+    _openGLBuffer.BindVao();
 
     glDrawElements(GL_TRIANGLES, _quadIndexBuffer.size(), GL_UNSIGNED_INT, nullptr);
 
-    glBindVertexArray(_triangleVao);
+    _triangleOpenGLBuffer.BindVao();
     glDrawArrays(GL_TRIANGLES, 0, _triangleBuffer.size());
 
     Texture::ClearTextureSlots();
@@ -405,14 +393,10 @@ void Trinacria::DSL::Renderer::drawHelper(float zoom, const glm::vec2& windowDim
 
 void TRCN_CORE_NAMESPACE::Renderer::EndScene()
 {
-    glBindBuffer(GL_ARRAY_BUFFER, _vbo);
-    glBufferSubData(GL_ARRAY_BUFFER, 0, _quadBuffer.size() * sizeof(Vertex), _quadBuffer.data());
+    _openGLBuffer.BoundVBOBufferSubData(_quadBuffer.data(), _quadBuffer.size() * sizeof(Vertex), 0);
+    _openGLBuffer.BoundEBOBufferSubData(_quadIndexBuffer.data(), _quadIndexBuffer.size() * sizeof(uint32_t), 0);
 
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, _ebo);
-    glBufferSubData(GL_ELEMENT_ARRAY_BUFFER, 0, _quadIndexBuffer.size() * sizeof(uint32_t), _quadIndexBuffer.data());
-
-    glBindBuffer(GL_ARRAY_BUFFER, _triangleVbo);
-    glBufferSubData(GL_ARRAY_BUFFER, 0, _triangleBuffer.size() * sizeof(Vertex), _triangleBuffer.data());
+    _triangleOpenGLBuffer.BoundVBOBufferSubData(_triangleBuffer.data(), _triangleBuffer.size() * sizeof(Vertex), 0);
 }
 
 void TRCN_CORE_NAMESPACE::Renderer::Draw(Shader& screenShader, const glm::vec2& windowDimensions, const glm::vec2& cameraPos, float zoom)
@@ -474,18 +458,15 @@ void TRCN_CORE_NAMESPACE::Renderer::OnResize(const glm::vec2& windowDimensions)
 
 void TRCN_CORE_NAMESPACE::Renderer::Cleanup()
 {
-    glDeleteBuffers(1, &_vbo);
-    glDeleteBuffers(1, &_ebo);
-    glDeleteVertexArrays(1, &_vao);
+    _openGLBuffer.Cleanup();
 
     glDeleteBuffers(1, &_vboScreen);
     glDeleteVertexArrays(1, &_vaoScreen);
 
-    glDeleteVertexArrays(1, &_triangleVao);
+    _triangleOpenGLBuffer.Cleanup();
 
     glDeleteProgram(ShaderProgram.GetShaderProgram());
 
-    glDeleteBuffers(1, &_triangleVbo);
 
     _frameBuffer.Cleanup();
     LightSystem::Cleanup();
