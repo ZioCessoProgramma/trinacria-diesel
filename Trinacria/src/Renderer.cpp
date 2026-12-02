@@ -309,7 +309,7 @@ void TRCN_CORE_NAMESPACE::Renderer::drawInScreen(Shader& screenShader)
         screenShader.Bind();
         screenShader.SetUniformInt("u_ColorAttachment", 0);
 
-        glBindVertexArray(_vaoScreen);
+        _screenOpenGLBuffer.BindVao();
     }
     else
     {
@@ -320,7 +320,7 @@ void TRCN_CORE_NAMESPACE::Renderer::drawInScreen(Shader& screenShader)
 
         screenShader.Bind();
 
-        glBindVertexArray(_vaoScreen);
+        _screenOpenGLBuffer.BindVao();
 
         _colorAttachment.Bind(GL_TEXTURE0, GL_TEXTURE_2D);
 
@@ -344,12 +344,10 @@ void TRCN_CORE_NAMESPACE::Renderer::initScreen()
         -1.f, 1.f
     };
 
-    glGenVertexArrays(1, &_vaoScreen);
-    glBindVertexArray(_vaoScreen);
+    _screenOpenGLBuffer.Generate();
+    _screenOpenGLBuffer.BindVao();
 
-    glGenBuffers(1, &_vboScreen);
-    glBindBuffer(GL_ARRAY_BUFFER, _vboScreen);
-    glBufferData(GL_ARRAY_BUFFER, sizeof(screenQuadVertices), screenQuadVertices, GL_STATIC_DRAW);
+    _screenOpenGLBuffer.BoundVBOBufferData(sizeof(screenQuadVertices), screenQuadVertices, GL_STATIC_DRAW);
 
     attribPointer(0, 2, GL_FLOAT, 2 * sizeof(float), nullptr);
 }
@@ -459,10 +457,7 @@ void TRCN_CORE_NAMESPACE::Renderer::OnResize(const glm::vec2& windowDimensions)
 void TRCN_CORE_NAMESPACE::Renderer::Cleanup()
 {
     _openGLBuffer.Cleanup();
-
-    glDeleteBuffers(1, &_vboScreen);
-    glDeleteVertexArrays(1, &_vaoScreen);
-
+    _screenOpenGLBuffer.Cleanup();
     _triangleOpenGLBuffer.Cleanup();
 
     glDeleteProgram(ShaderProgram.GetShaderProgram());

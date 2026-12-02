@@ -249,8 +249,7 @@ namespace TRCN_CORE_NAMESPACE
 		static FrameBuffer _frameBuffer;
 		static Texture _colorAttachment;
 
-	    inline static uint32_t _vboScreen;
-	    inline static uint32_t _vaoScreen;
+	    inline static OpenGLBuffer _screenOpenGLBuffer;
 
 	    inline static Shader _screenShader;
 

@@ -15,38 +15,38 @@ void Trinacria::DSL::OpenGLBuffer::Generate(bool generateEBO)
         glGenBuffers(1, &_ebo);
     }
 }
-void Trinacria::DSL::OpenGLBuffer::VBOBufferData(uint32_t size, void* data, uint32_t usage)
+void Trinacria::DSL::OpenGLBuffer::VBOBufferData(uint32_t size, const void* data, uint32_t usage)
 {
     glBufferData(GL_ARRAY_BUFFER, size, data, usage);
 }
-void Trinacria::DSL::OpenGLBuffer::EBOBufferData(uint32_t size, void* data, uint32_t usage)
+void Trinacria::DSL::OpenGLBuffer::EBOBufferData(uint32_t size, const void* data, uint32_t usage)
 {
     glBufferData(GL_ELEMENT_ARRAY_BUFFER, size, data, usage);
 }
-void Trinacria::DSL::OpenGLBuffer::BoundVBOBufferData(uint32_t size, void* data, uint32_t usage) const
+void Trinacria::DSL::OpenGLBuffer::BoundVBOBufferData(uint32_t size, const void* data, uint32_t usage) const
 {
     glBindBuffer(GL_ARRAY_BUFFER, _vbo);
     VBOBufferData(size, data, usage);
 }
-void Trinacria::DSL::OpenGLBuffer::BoundEBOBufferData(uint32_t size, void* data, uint32_t usage) const
+void Trinacria::DSL::OpenGLBuffer::BoundEBOBufferData(uint32_t size, const void* data, uint32_t usage) const
 {
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, _ebo);
     EBOBufferData(size, data, usage);
 }
-void Trinacria::DSL::OpenGLBuffer::VBOBufferSubData(void* data, uint32_t size, long long int offset)
+void Trinacria::DSL::OpenGLBuffer::VBOBufferSubData(const void* data, uint32_t size, long long int offset)
 {
     glBufferSubData(GL_ARRAY_BUFFER, offset, size, data);
 }
-void Trinacria::DSL::OpenGLBuffer::BoundVBOBufferSubData(void* data, uint32_t size, long long int offset)
+void Trinacria::DSL::OpenGLBuffer::BoundVBOBufferSubData(const void* data, uint32_t size, long long int offset)
 {
     glBindBuffer(GL_ARRAY_BUFFER, _vbo);
     VBOBufferSubData(data, size, offset);
 }
-void Trinacria::DSL::OpenGLBuffer::EBOBufferSubData(void* data, uint32_t size, long long int offset)
+void Trinacria::DSL::OpenGLBuffer::EBOBufferSubData(const void* data, uint32_t size, long long int offset)
 {
     glBufferSubData(GL_ELEMENT_ARRAY_BUFFER, offset, size, data);
 }
-void Trinacria::DSL::OpenGLBuffer::BoundEBOBufferSubData(void* data, uint32_t size, long long int offset)
+void Trinacria::DSL::OpenGLBuffer::BoundEBOBufferSubData(const void* data, uint32_t size, long long int offset)
 {
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, _ebo);
     EBOBufferSubData(data, size, offset);

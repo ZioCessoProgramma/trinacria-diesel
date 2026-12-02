@@ -33,7 +33,7 @@ namespace TRCN_CORE_NAMESPACE
          * @param usage how am I gonna use the buffer
          */
 
-        static void VBOBufferData(uint32_t size, void* data, uint32_t usage);
+        static void VBOBufferData(uint32_t size, const void* data, uint32_t usage);
 
         /**
          * @brief allocates the data in an element buffer object
@@ -42,7 +42,7 @@ namespace TRCN_CORE_NAMESPACE
          * @param usage how am I gonna use the buffer
          */
 
-        static void EBOBufferData(uint32_t size, void* data, uint32_t usage);
+        static void EBOBufferData(uint32_t size, const void* data, uint32_t usage);
 
 
         /**
@@ -52,7 +52,7 @@ namespace TRCN_CORE_NAMESPACE
          * @param usage how am I gonna use the buffer
          */
 
-        void BoundVBOBufferData(uint32_t size, void* data, uint32_t usage) const;
+        void BoundVBOBufferData(uint32_t size, const void* data, uint32_t usage) const;
 
         /**
          * @brief allocates the data in an element buffer object and binds it
@@ -61,7 +61,7 @@ namespace TRCN_CORE_NAMESPACE
          * @param usage how am I gonna use the buffer
          */
 
-        void BoundEBOBufferData(uint32_t size, void* data, uint32_t usage) const;
+        void BoundEBOBufferData(uint32_t size, const void* data, uint32_t usage) const;
 
         /**
          * @brief changes an already allocated vertex buffer
@@ -70,7 +70,7 @@ namespace TRCN_CORE_NAMESPACE
          * @param offset specifies the offset into the buffer object's data store where data replacement will begin (in bytes)
          */
 
-        static void VBOBufferSubData(void* data, uint32_t size, long long int offset);
+        static void VBOBufferSubData(const void* data, uint32_t size, long long int offset);
 
         /**
          * @brief changes an already allocated vertex buffer and binds the vertex buffer object
@@ -79,7 +79,7 @@ namespace TRCN_CORE_NAMESPACE
          * @param offset specifies the offset into the buffer object's data store where data replacement will begin (in bytes)
          */
 
-        void BoundVBOBufferSubData(void* data, uint32_t size, long long int offset);
+        void BoundVBOBufferSubData(const void* data, uint32_t size, long long int offset);
 
          /**
          * @brief changes an already allocated element buffer
@@ -88,7 +88,7 @@ namespace TRCN_CORE_NAMESPACE
          * @param offset specifies the offset into the buffer object's data store where data replacement will begin (in bytes)
          */
 
-        static void EBOBufferSubData(void* data, uint32_t size, long long int offset);
+        static void EBOBufferSubData(const void* data, uint32_t size, long long int offset);
 
         /**
          * @brief changes an already allocated element buffer and binds the element buffer object
@@ -97,7 +97,7 @@ namespace TRCN_CORE_NAMESPACE
          * @param offset specifies the offset into the buffer object's data store where data replacement will begin (in bytes)
          */
 
-        void BoundEBOBufferSubData(void* data, uint32_t size, long long int offset);
+        void BoundEBOBufferSubData(const void* data, uint32_t size, long long int offset);
 
         /**
          * @brief Cleans up all of the objects
