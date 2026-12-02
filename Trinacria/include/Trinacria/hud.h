@@ -327,13 +327,8 @@ namespace TRCN_CORE_NAMESPACE
         inline static Shader _shader;
         inline static Shader _textShader;
 
-        inline static uint32_t _vao;
-        inline static uint32_t _vbo;
-        inline static uint32_t _ebo;
-
-        inline static uint32_t _textVao;
-        inline static uint32_t _textVbo;
-        inline static uint32_t _textEbo;
+        inline static OpenGLBuffer _hudOpenGLBuffer;
+        inline static OpenGLBuffer _textOpenGLBuffer;
 
         inline static std::vector<HUDVertex> _vertices;
         inline static std::vector<uint32_t> _indices;

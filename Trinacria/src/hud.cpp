@@ -74,13 +74,8 @@ void Trinacria::DSL::HUD::initHelper(const glm::vec2 &windowDimensions)
 
 void TRCN_CORE_NAMESPACE::HUD::Cleanup()
 {
-    glDeleteVertexArrays(1, &_vao);
-    glDeleteBuffers(1, &_vbo);
-    glDeleteBuffers(1, &_ebo);
-
-    glDeleteVertexArrays(1, &_textVao);
-    glDeleteBuffers(1, &_textVbo);
-    glDeleteBuffers(1, &_textEbo);
+    _hudOpenGLBuffer.Cleanup();
+    _textOpenGLBuffer.Cleanup();
 
     for (auto & _textAtlase : _textAtlases)
     {
@@ -90,23 +85,11 @@ void TRCN_CORE_NAMESPACE::HUD::Cleanup()
 
 void TRCN_CORE_NAMESPACE::HUD::EndHUD()
 {
-    glBindBuffer(GL_ARRAY_BUFFER, _vbo);
-    glBufferSubData(GL_ARRAY_BUFFER, 0, sizeof(HUDVertex) * _vertices.size(), _vertices.data());
+    _hudOpenGLBuffer.BoundVBOBufferSubData(_vertices.data(), sizeof(HUDVertex) * _vertices.size(), 0);
+    _hudOpenGLBuffer.BoundEBOBufferSubData(_indices.data(), sizeof(uint32_t) * _indices.size(), 0);
 
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, _ebo);
-
-    glBufferSubData(GL_ELEMENT_ARRAY_BUFFER, 0, sizeof(uint32_t) * _indices.size(),
-        _indices.data());
-
-    glBindBuffer(GL_ARRAY_BUFFER, _textVbo);
-
-    glBufferSubData(GL_ARRAY_BUFFER, 0,
-        sizeof(TextVertex) * _textVertices.size(), _textVertices.data());
-
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, _textEbo);
-
-    glBufferSubData(GL_ELEMENT_ARRAY_BUFFER, 0,
-        sizeof(uint32_t) * _textIndices.size(), _textIndices.data());
+    _textOpenGLBuffer.BoundVBOBufferSubData(_textVertices.data(), sizeof(TextVertex) * _textVertices.size(), 0);
+    _textOpenGLBuffer.BoundEBOBufferSubData(_textIndices.data(), sizeof(uint32_t) * _textIndices.size(), 0);
 }
 
 void TRCN_CORE_NAMESPACE::HUD::CreateHUDQuad(const HUDQuadData& HUDQuad)
@@ -166,7 +149,8 @@ void TRCN_CORE_NAMESPACE::HUD::draw(const glm::vec2& windowDimensions, const glm
 
     _shader.SetUniformMat4("u_Transform", proj);
 
-    glBindVertexArray(_vao);
+    _hudOpenGLBuffer.BindVao();
+
     glDrawElements(GL_TRIANGLES, _indices.size(), GL_UNSIGNED_INT, nullptr);
 
     Texture::ClearTextureSlots();
@@ -189,7 +173,7 @@ void TRCN_CORE_NAMESPACE::HUD::draw(const glm::vec2& windowDimensions, const glm
     _textShader.SetUniformMat4("u_View", viewProjection);
     _textShader.SetUniformMat4("u_Transform", proj);
 
-    glBindVertexArray(_textVao);
+    _textOpenGLBuffer.BindVao();
     glDrawElements(GL_TRIANGLES, _textIndices.size(), GL_UNSIGNED_INT, nullptr);
 
     Texture::ClearTextureSlots();
@@ -369,16 +353,12 @@ bool Trinacria::DSL::HUD::isInRange(const Transform& transform, GLFWwindow* wind
 
 void Trinacria::DSL::HUD::setupQuads()
 {
-    glGenVertexArrays(1, &_vao);
-    glBindVertexArray(_vao);
+    _hudOpenGLBuffer.Generate();
+    _hudOpenGLBuffer.BindAll();
 
-    glGenBuffers(1, &_vbo);
-    glBindBuffer(GL_ARRAY_BUFFER, _vbo);
-    glBufferData(GL_ARRAY_BUFFER, sizeof(HUDVertex) * MaxHUDVertices, nullptr, GL_DYNAMIC_DRAW);
+    OpenGLBuffer::VBOBufferData(sizeof(HUDVertex) * MaxHUDVertices, nullptr, GL_DYNAMIC_DRAW);
 
-    glGenBuffers(1, &_ebo);
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, _ebo);
-    glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(uint32_t) * MaxHUDIndices, nullptr, GL_DYNAMIC_DRAW);
+    OpenGLBuffer::EBOBufferData(sizeof(uint32_t) * MaxHUDIndices, nullptr, GL_DYNAMIC_DRAW);
 
     glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, sizeof(HUDVertex),
         (void*)offsetof(HUDVertex, Position));
@@ -410,13 +390,10 @@ void Trinacria::DSL::HUD::setupQuads()
 
 void Trinacria::DSL::HUD::setupText()
 {
-    glGenVertexArrays(1, &_textVao);
-    glBindVertexArray(_textVao);
+    _textOpenGLBuffer.Generate();
+    _textOpenGLBuffer.BindAll();
 
-    glGenBuffers(1, &_textVbo);
-    glBindBuffer(GL_ARRAY_BUFFER, _textVbo);
-
-    glBufferData(GL_ARRAY_BUFFER, sizeof(TextVertex) * MaxTextVertices,
+    OpenGLBuffer::VBOBufferData(sizeof(TextVertex) * MaxTextVertices,
         nullptr, GL_DYNAMIC_DRAW);
 
     glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(TextVertex), nullptr);
@@ -431,10 +408,7 @@ void Trinacria::DSL::HUD::setupText()
     glVertexAttribIPointer(3, 1, GL_UNSIGNED_INT, sizeof(TextVertex), (void*)offsetof(TextVertex, TextureIndex));
     glEnableVertexAttribArray(3);
 
-    glGenBuffers(1, &_textEbo);
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, _textEbo);
-
-    glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(uint32_t) * MaxTextIndices, nullptr, GL_DYNAMIC_DRAW);
+    OpenGLBuffer::EBOBufferData(sizeof(uint32_t) * MaxTextIndices, nullptr, GL_DYNAMIC_DRAW);
 }
 
 void Trinacria::DSL::HUD::onResize(const glm::vec2& windowDimensions)
