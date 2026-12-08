@@ -411,6 +411,40 @@ void Trinacria::DSL::Renderer::Draw(const glm::vec2& windowDimensions, const glm
     drawHelper(zoom, windowDimensions, cameraPos);
     drawInScreen(_screenShader);
 }
+void Trinacria::DSL::Renderer::DrawCustom(
+    Shader& screenShader, const glm::vec2& windowDimensions, const glm::vec2& cameraPos, float zoom)
+{
+    if (_antiAliasing) _multiSampledFrameBuffer.Bind();
+    else _frameBuffer.Bind();
+
+    _openGLBuffer.BindVao();
+
+    glDrawElements(GL_TRIANGLES, _quadIndexBuffer.size(), GL_UNSIGNED_INT, nullptr);
+
+    _triangleOpenGLBuffer.BindVao();
+    glDrawArrays(GL_TRIANGLES, 0, _triangleBuffer.size());
+
+    HUD::draw(windowDimensions, cameraPos, zoom);
+
+    drawInScreen(screenShader);
+}
+
+void Trinacria::DSL::Renderer::DrawCustom(const glm::vec2& windowDimensions, const glm::vec2& cameraPos, float zoom)
+{
+    if (_antiAliasing) _multiSampledFrameBuffer.Bind();
+    else _frameBuffer.Bind();
+
+    _openGLBuffer.BindVao();
+
+    glDrawElements(GL_TRIANGLES, _quadIndexBuffer.size(), GL_UNSIGNED_INT, nullptr);
+
+    _triangleOpenGLBuffer.BindVao();
+    glDrawArrays(GL_TRIANGLES, 0, _triangleBuffer.size());
+
+    HUD::draw(windowDimensions, cameraPos, zoom);
+
+    drawInScreen(_screenShader);
+}
 
 void TRCN_CORE_NAMESPACE::Renderer::FlushBuffers()
 {
