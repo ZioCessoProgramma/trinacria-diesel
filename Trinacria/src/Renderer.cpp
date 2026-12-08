@@ -329,6 +329,9 @@ void TRCN_CORE_NAMESPACE::Renderer::drawInScreen(Shader& screenShader)
 
     glDrawArrays(GL_TRIANGLES, 0, 6);
 
+    if (_antiAliasing) _multiSampledFrameBuffer.Bind();
+    else _frameBuffer.Bind();
+
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 }
@@ -347,7 +350,7 @@ void TRCN_CORE_NAMESPACE::Renderer::initScreen()
     _screenOpenGLBuffer.Generate();
     _screenOpenGLBuffer.BindVao();
 
-    _screenOpenGLBuffer.BoundVBOBufferData(sizeof(screenQuadVertices), screenQuadVertices, GL_STATIC_DRAW);
+_screenOpenGLBuffer.BoundVBOBufferData(sizeof(screenQuadVertices), screenQuadVertices, GL_STATIC_DRAW);
 
     attribPointer(0, 2, GL_FLOAT, 2 * sizeof(float), nullptr);
 }
