@@ -114,7 +114,7 @@ vec3 CalculateLight(vec3 lightPos, float attenuation, vec3 lightColor,
 	float spec = pow(max(dot(vec3(0.f, 0.f, 1.f), halfDir), 0.f), u_Materials[MaterialIndex].shininess);
 	vec3 specular = spec * specularStrength * lightColor * u_Materials[MaterialIndex].specular;
 
-	return min(color * (u_AmbientStrength * u_Materials[MaterialIndex].ambient + diffuse + specular), vec3(1.f));
+	return min(color * (diffuse + specular), vec3(1.f));
 }
 
 vec4 SumAllLights(vec3 baseColor, float alpha)
@@ -188,7 +188,7 @@ vec4 SumAllLights(vec3 baseColor, float alpha)
 
 
 
-	return  vec4(pointLightWeight + spotLightWeight  + dirLightWeight, alpha);
+	return  vec4(pointLightWeight + spotLightWeight  + dirLightWeight + u_AmbientStrength * u_Materials[MaterialIndex].ambient, alpha);
 }
 
 vec3 CalculateDirectionalLight(vec2 lightDir, vec2 viewPos, vec3 lightColor,
@@ -204,14 +204,13 @@ vec3 CalculateDirectionalLight(vec2 lightDir, vec2 viewPos, vec3 lightColor,
 	vec3 H = normalize(L + V);
 	float spec = 0.0;
 	if (diff > 0.0) {
-		spec = pow(max(dot(N, H), 0.0), 32);
+		spec = pow(max(dot(N, H), 0.0), u_Materials[MaterialIndex].shininess);
 	}
 
-	vec3 ambient = u_AmbientStrength * u_Materials[MaterialIndex].ambient;
 	vec3 diffuse = diff * u_Materials[MaterialIndex].diffuse * lightColor * diffuseStrength;
 	vec3 specular = specStrength * spec * lightColor * u_Materials[MaterialIndex].specular;
 
-	return min((ambient + diffuse + specular) * baseColor, 1.f);
+	return min((diffuse + specular) * baseColor, 1.f);
 }
 
 PointLight FetchPointLight(int index)

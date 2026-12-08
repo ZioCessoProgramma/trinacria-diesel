@@ -181,6 +181,7 @@ void RendererLayer::OnUpdate(float deltaTime)
     Trinacria::DSL::LightSystem::SetupLight(pointLight);
     Trinacria::DSL::LightSystem::SetupLight(spotLight1);
     Trinacria::DSL::LightSystem::SetupLight(spotLight);
+
     Trinacria::DSL::LightSystem::SetupLight(dirLight);
 
     Trinacria::DSL::Renderer::AddMaterial(Trinacria::DSL::SOLID_OPAQUE);

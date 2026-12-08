@@ -124,7 +124,7 @@ void Trinacria::DSL::LightSystem::Done()
 
     memset(_spotLights.data(), 0, sizeof(_spotLights));
 
-    _directionalTexture.BoundSubImage(GL_RGBA, MAX_DIRECTIONAL_LIGHTS * 2, 1, GL_FLOAT, _pointLights.data());
+    _directionalTexture.BoundSubImage(GL_RGBA, MAX_DIRECTIONAL_LIGHTS * 2, 1, GL_FLOAT, _dirLights.data());
 
     Renderer::ShaderProgram.SetUniformInt("u_DirLights",
         _directionalTexture.GetTextureChosenSlot() - GL_TEXTURE0);
