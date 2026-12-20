@@ -150,6 +150,33 @@ namespace TRCN_CORE_NAMESPACE
 
 		static void CreateQuad(const struct QuadData& quadData);
 
+	    /*
+	     * @brief creates a terrain, the difference with a normal quad is that the terrain doesn't have shadows and it's drawn before them
+	     * @param quadDatas the quad datas of the terrain
+	     * @param triangleDatas the triangles of the terrain
+	     * @param screenShader the shader used to process the final texture
+         * @param windowDimensions the dimensions of the window
+         * @param cameraPos the position of the viewer or camera
+         * @param zoom zoom (acts as a factor)
+	     */
+
+	    static void CreateTerrain(const std::vector<QuadData>& quadDatas, const std::vector<struct TriangleData>& triangleDatas,
+	        Shader& screenShader, const glm::vec2& windowDimensions, const glm::vec2& cameraPos, float zoom);
+
+
+
+	    /*
+         * @brief creates a terrain, the difference with a normal quad is that the terrain doesn't have shadows and it's drawn before them
+         * @param quadDatas the quad datas of the terrain
+         * @param triangleDatas the triangles of the terrain
+         * @param windowDimensions the dimensions of the window
+         * @param cameraPos the position of the viewer or camera
+         * @param zoom zoom (acts as a factor)
+         */
+
+	    static void CreateTerrain(const std::vector<QuadData>& quadDatas, const std::vector<TriangleData>& triangleDatas,
+	     const glm::vec2& windowDimensions, const glm::vec2& cameraPos, float zoom);
+
 		/**
 		 * @brief it queues a triangle to be drawn
 		 * @param triangleData data to create a triangle
@@ -167,9 +194,9 @@ namespace TRCN_CORE_NAMESPACE
 		/**
 		 * @brief the function that draws all the quads and triangles queued
 		 * @param screenShader the shader used to process the final texture
-                 * @param windowDimensions the dimensions of the window
-                 * @param cameraPos the position of the viewer or camera
-                 * @param zoom zoom
+         * @param windowDimensions the dimensions of the window
+         * @param cameraPos the position of the viewer or camera
+         * @param zoom zoom (acts as a factor)
 		 */
 
 		static void Draw(Shader& screenShader, const glm::vec2& windowDimensions, const glm::vec2& cameraPos, float zoom);

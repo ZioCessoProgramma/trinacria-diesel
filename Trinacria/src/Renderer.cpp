@@ -205,6 +205,7 @@ void TRCN_CORE_NAMESPACE::Renderer::createQuad(const glm::vec2& position, Sprite
     createQuad(position, sprite->GetParent(), size, color, materialIndex, transform,texCoords);
 }
 
+
 void TRCN_CORE_NAMESPACE::Renderer::CreateTriangle(const TriangleData& triangleData)
 {
     if (triangleData.texture != nullptr)
@@ -551,6 +552,43 @@ void TRCN_CORE_NAMESPACE::Renderer::CreateQuad(const QuadData& quadData)
         createQuad(-quadData.transform.Pivot, Texture::NO_TEXTURE, glm::vec2(1.f),
                    quadData.Color, quadData.MaterialIndex, quadData.transform.GetMatrix());
     }
+}
+void Trinacria::DSL::Renderer::CreateTerrain(
+    const std::vector<QuadData>& quadDatas, const std::vector<TriangleData>& triangleDatas,
+    Shader& screenShader, const glm::vec2& windowDimensions, const glm::vec2& cameraPos, float zoom)
+{
+    for (const QuadData& quadData : quadDatas)
+    {
+        CreateQuad(quadData);
+    }
+
+    for (const TriangleData& triangleData : triangleDatas)
+    {
+        CreateTriangle(triangleData);
+    }
+
+    EndScene();
+    Draw(screenShader, windowDimensions, cameraPos, zoom);
+}
+
+void Trinacria::DSL::Renderer::CreateTerrain(
+    const std::vector<QuadData>& quadDatas, const std::vector<TriangleData>& triangleDatas,
+    const glm::vec2& windowDimensions, const glm::vec2& cameraPos, float zoom)
+{
+    for (const QuadData& quadData : quadDatas)
+    {
+        CreateQuad(quadData);
+    }
+
+    for (const TriangleData& triangleData : triangleDatas)
+    {
+        CreateTriangle(triangleData);
+    }
+
+    EndScene();
+    Draw(windowDimensions, cameraPos, zoom);
+
+    FlushBuffers();
 }
 
 void TRCN_CORE_NAMESPACE::QuadTexCoords::Normalize(uint32_t texWidth, uint32_t texHeight)

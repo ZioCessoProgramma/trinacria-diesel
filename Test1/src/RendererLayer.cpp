@@ -19,7 +19,52 @@ void RendererLayer::OnUpdate(float deltaTime)
 {
     Trinacria::DSL::Renderer::ClearColorBuffer();
 
-    //_buttonTransform.Pivot = glm::vec2(glm::sin(glfwGetTime()), 0.5f);
+
+    Trinacria::DSL::LightSystem::InitFrame(Trinacria::DSL::LightSystem::DEFAULT_USE_OF_LIGHT);
+
+    Trinacria::DSL::Transform pointLightTransform1(glm::vec2(4.f, 4.f));
+    Trinacria::DSL::Transform pointLightTransform(glm::vec2(-4.f, 3.f));
+
+    // Spotlight
+
+    Trinacria::DSL::Transform spotLightTransform(glm::vec2(-7.f, -3.f), glm::vec2(0.5f), 0,
+        glm::vec2(1.f, 0.f));
+
+    Trinacria::DSL::Transform spotLightTransform1(glm::vec2(7.f, -3.f), glm::vec2(0.5f), 0,
+        glm::vec2(1.f, 0.f));
+
+    Trinacria::DSL::PointLightData pointLight( glm::vec3(1.f, 1.f, 1.f),
+        pointLightTransform.Position, 1.f);
+
+    Trinacria::DSL::PointLightData pointLight1( glm::vec3(1.f, 1.f, 1.f),
+        pointLightTransform1.Position, 1.f);
+
+    Trinacria::DSL::SpotLightData spotLight(glm::vec3(1.f), spotLightTransform.Position,
+        glm::vec2(-1.f, 1.f), 1.f,
+        12.5f, 17.5f);
+
+    Trinacria::DSL::SpotLightData spotLight1(glm::vec3(1.f), spotLightTransform1.Position,
+        glm::vec2(-1.f, 1.f), 1.f,
+        12.5f, 17.5f);
+
+    Trinacria::DSL::DirectionalLightData dirLight(glm::vec3(0.7f), glm::vec2(0.1f, 0.4f));
+
+    Trinacria::DSL::LightSystem::SetViewPos(_cameraData.CameraPos);
+
+    Trinacria::DSL::LightSystem::SetupLight(pointLight1);
+    Trinacria::DSL::LightSystem::SetupLight(pointLight);
+    Trinacria::DSL::LightSystem::SetupLight(spotLight1);
+    Trinacria::DSL::LightSystem::SetupLight(spotLight);
+
+    Trinacria::DSL::LightSystem::SetupLight(dirLight);
+
+    Trinacria::DSL::LightSystem::Done();
+
+    Trinacria::DSL::Renderer::AddMaterial(Trinacria::DSL::SOLID_OPAQUE);
+    Trinacria::DSL::Renderer::AddMaterial(Trinacria::DSL::METAL);
+
+    Trinacria::DSL::Material groundMaterial(glm::vec3(1.f), glm::vec3(1.f), glm::vec3(0.4f), 8.f);
+    Trinacria::DSL::Renderer::AddMaterial(groundMaterial);
 
     Trinacria::DSL::HUDQuadData progressBar (Trinacria::DSL::Transform(glm::vec2(0.f, -0.9f),
 		glm::vec2(0.8f, 0.1f), 0, glm::vec2(0.5f)), &_healthBar, glm::vec4(1.f, 1.f, 1.f, 1.f));
@@ -53,7 +98,9 @@ void RendererLayer::OnUpdate(float deltaTime)
     Trinacria::DSL::Transform ground(glm::vec2(0.f), glm::vec2(100.f));
     Trinacria::DSL::QuadData groundData(ground, glm::vec4(1.f), 2);
 
-    Trinacria::DSL::Renderer::CreateQuad(groundData);
+    //Trinacria::DSL::Renderer::CreateQuad(groundData);
+
+    Trinacria::DSL::Renderer::CreateTerrain({groundData}, {}, Application::Get()->GetWindowDimensions(), _cameraData.CameraPos, _cameraData.Zoom);
 
     // Grid
 
@@ -119,21 +166,9 @@ void RendererLayer::OnUpdate(float deltaTime)
 
     // Point light
 
-    Trinacria::DSL::Transform pointLightTransform(glm::vec2(-4.f, 3.f));
     Trinacria::DSL::QuadData pointData(pointLightTransform);
 
-
     Trinacria::DSL::Renderer::CreateQuad(pointData);
-
-    Trinacria::DSL::Transform pointLightTransform1(glm::vec2(4.f, 4.f));
-
-    // Spotlight
-
-    Trinacria::DSL::Transform spotLightTransform(glm::vec2(-7.f, -3.f), glm::vec2(0.5f), 0,
-	    glm::vec2(1.f, 0.f));
-
-    Trinacria::DSL::Transform spotLightTransform1(glm::vec2(7.f, -3.f), glm::vec2(0.5f), 0,
-	    glm::vec2(1.f, 0.f));
 
     Trinacria::DSL::QuadData data(spotLightTransform);
     Trinacria::DSL::QuadData data1(spotLightTransform1);
@@ -162,43 +197,10 @@ void RendererLayer::OnUpdate(float deltaTime)
 
     Trinacria::DSL::HUD::EndHUD();
 
-     Trinacria::DSL::LightSystem::InitFrame(Trinacria::DSL::LightSystem::DEFAULT_USE_OF_LIGHT);
 
-    Trinacria::DSL::PointLightData pointLight( glm::vec3(1.f, 1.f, 1.f),
-	    pointLightTransform.Position, 1.f);
 
-    Trinacria::DSL::PointLightData pointLight1( glm::vec3(1.f, 1.f, 1.f),
-	    pointLightTransform1.Position, 1.f);
-
-    Trinacria::DSL::SpotLightData spotLight(glm::vec3(1.f), spotLightTransform.Position,
-	    glm::vec2(-1.f, 1.f), 1.f,
-	    12.5f, 17.5f);
-
-    Trinacria::DSL::SpotLightData spotLight1(glm::vec3(1.f), spotLightTransform1.Position,
-	    glm::vec2(-1.f, 1.f), 1.f,
-	    12.5f, 17.5f);
-
-    Trinacria::DSL::DirectionalLightData dirLight(glm::vec3(0.7f), glm::vec2(0.1f, 0.4f));
-
-    Trinacria::DSL::LightSystem::SetViewPos(_cameraData.CameraPos);
-
-    Trinacria::DSL::LightSystem::SetupLight(pointLight1);
-    Trinacria::DSL::LightSystem::SetupLight(pointLight);
-    Trinacria::DSL::LightSystem::SetupLight(spotLight1);
-    Trinacria::DSL::LightSystem::SetupLight(spotLight);
-
-    Trinacria::DSL::LightSystem::SetupLight(dirLight);
-
-    Trinacria::DSL::Renderer::AddMaterial(Trinacria::DSL::SOLID_OPAQUE);
-    Trinacria::DSL::Renderer::AddMaterial(Trinacria::DSL::METAL);
-
-    Trinacria::DSL::Material groundMaterial(glm::vec3(1.f), glm::vec3(1.f), glm::vec3(0.4f), 8.f);
-
-    Trinacria::DSL::Renderer::AddMaterial(groundMaterial);
 
     Trinacria::DSL::LightSystem::ProgressHour(3600, deltaTime);
-
-    Trinacria::DSL::LightSystem::Done();
 
     Trinacria::DSL::Renderer::Draw(Application::Get()->GetWindowDimensions(), _cameraData.CameraPos, _cameraData.Zoom);
     Trinacria::DSL::Renderer::FlushBuffers();
