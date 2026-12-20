@@ -50,7 +50,7 @@ namespace TRCN_CORE_NAMESPACE
     inline constexpr Material SOLID_OPAQUE {glm::vec3(1.f), glm::vec3(1.f),
         glm::vec3(1.f), 32.f};
 
-    inline constexpr Material METAL {glm::vec3(0.01f), glm::vec3(0.7f),
+    inline constexpr Material METAL {glm::vec3(1.f), glm::vec3(0.7f),
         glm::vec3(1.f), 256.f};
 
 }

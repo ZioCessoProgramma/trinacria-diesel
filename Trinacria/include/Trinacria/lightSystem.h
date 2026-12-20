@@ -150,6 +150,19 @@ namespace TRCN_CORE_NAMESPACE
          */
         static void Cleanup();
 
+        /*
+         * @brief the hour of the day, will affect lighting, 24h format
+         */
+
+        static inline float Hour;
+
+        /**
+         *
+         * @param speed if speed is 1 then 1 min in real life corresponds to 1 min in the game [ 1 : 1 ]. If speed is 60 then 1 min in real life corresponds to 60 minutes in the game [ 60 : 1 ]
+         * @param deltaTime the time between frames
+         */
+        static void ProgressHour(float speed, float deltaTime);
+
         // ambient strength provided values
         static constexpr float WORLD_NOT_AFFECTED_BY_LIGHT = 1.f;
         static constexpr float DEFAULT_USE_OF_LIGHT = 0.1f;
@@ -157,6 +170,7 @@ namespace TRCN_CORE_NAMESPACE
         static constexpr float SUPER_BRIGHT = 0.4f;
         static constexpr float DARK = 0.06f;
         static constexpr float SUPER_DARK = 0.01f;
+        static constexpr float NO_AMBIENT_STRENGTH = 0.f;
 
         static constexpr uint32_t MAX_POINT_LIGHTS = 64;
         static constexpr uint32_t MAX_SPOT_LIGHTS = 32;
@@ -174,5 +188,6 @@ namespace TRCN_CORE_NAMESPACE
         static int _pointLightIndex;
         static int _spotLightIndex;
         static int _dirLightIndex;
+
     };
 }

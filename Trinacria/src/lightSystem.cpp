@@ -131,6 +131,8 @@ void Trinacria::DSL::LightSystem::Done()
 
     memset(_dirLights.data(), 0, sizeof(_dirLights));
 
+    Renderer::ShaderProgram.SetUniformFloat("u_Hour", Hour);
+
 }
 
 void Trinacria::DSL::LightSystem::Cleanup()
@@ -148,5 +150,16 @@ void Trinacria::DSL::LightSystem::Cleanup()
     {
         uint32_t id = _directionalTexture.GetId();
         glDeleteTextures(1, &id);
+    }
+}
+void Trinacria::DSL::LightSystem::ProgressHour(float speed, float deltaTime)
+{
+    constexpr float HOUR_IN_SECONDS = 1.f / 60.f / 60.f;
+
+    Hour += deltaTime * HOUR_IN_SECONDS * speed;
+
+    if (Hour > 24.f)
+    {
+        Hour = 0.f;
     }
 }

@@ -41,6 +41,11 @@ void RendererLayer::OnUpdate(float deltaTime)
     Trinacria::DSL::HUD::CreateProgressBar(progressBar1, &_healthBarFillMap, (glm::cos(glfwGetTime()) + 1) / 2,
 	    glm::vec4(0.2f, 0.2f, 0.6f, 1.f));
 
+    Trinacria::DSL::HUD::CreateText(std::to_string(Trinacria::DSL::LightSystem::Hour),
+{{0.f, 0.9f}, {0.1f, 0.1f}, 0, {0.f, 0.f}},
+{1.f, 0.f, 0.f, 1.f},
+        false, "assets/fonts/OpenSans/OpenSans-Regular.ttf", {1.2f, 0.1f}, msdf_atlas::Charset::ASCII);
+
 
 
     // Ground
@@ -173,7 +178,7 @@ void RendererLayer::OnUpdate(float deltaTime)
 	    glm::vec2(-1.f, 1.f), 1.f,
 	    12.5f, 17.5f);
 
-    Trinacria::DSL::DirectionalLightData dirLight(glm::vec3(0.1f), glm::vec2(0.1f, 0.4f));
+    Trinacria::DSL::DirectionalLightData dirLight(glm::vec3(0.7f), glm::vec2(0.1f, 0.4f));
 
     Trinacria::DSL::LightSystem::SetViewPos(_cameraData.CameraPos);
 
@@ -190,6 +195,8 @@ void RendererLayer::OnUpdate(float deltaTime)
     Trinacria::DSL::Material groundMaterial(glm::vec3(1.f), glm::vec3(1.f), glm::vec3(0.4f), 8.f);
 
     Trinacria::DSL::Renderer::AddMaterial(groundMaterial);
+
+    Trinacria::DSL::LightSystem::ProgressHour(3600, deltaTime);
 
     Trinacria::DSL::LightSystem::Done();
 

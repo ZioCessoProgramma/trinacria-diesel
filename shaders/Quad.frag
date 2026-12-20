@@ -50,6 +50,8 @@ uniform sampler2D u_PointLights;
 uniform sampler2D u_SpotLights;
 uniform sampler2D u_DirLights;
 
+uniform float u_Hour;
+
 vec3 CalculateLight(vec3 lightPos, float attenuation, vec3 lightColor,
 					float diffuseStrength, float specularStrength, vec2 viewPos, vec3 color);
 
@@ -181,9 +183,12 @@ vec4 SumAllLights(vec3 baseColor, float alpha)
 			break;
 		}
 
+		float factor = 1.f - smoothstep(18.f, 20.f, u_Hour);
+		factor *= smoothstep(6.f, 8.f, u_Hour);
+
 		dirLightWeight += CalculateDirectionalLight(dirLight.LightDirection,
 														  u_ViewPos,
-														  dirLight.LightColor, specularStrength, 1.f, baseColor);
+														  dirLight.LightColor * factor, specularStrength, 1.f, baseColor);
 	}
 
 
