@@ -1,10 +1,6 @@
 ﻿#include "Trinacria/Buffer.h"
 #include <glad/glad.h>
 
-Trinacria::DSL::OpenGLBuffer::~OpenGLBuffer()
-{
-    Cleanup();
-}
 void Trinacria::DSL::OpenGLBuffer::Generate(bool generateEBO)
 {
     glGenVertexArrays(1, &_vao);

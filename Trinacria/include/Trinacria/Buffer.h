@@ -17,7 +17,6 @@ namespace TRCN_CORE_NAMESPACE
     {
     public:
         OpenGLBuffer() = default;
-        ~OpenGLBuffer();
 
         /**
          * @brief Generates the objects
