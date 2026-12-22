@@ -218,7 +218,7 @@ namespace TRCN_CORE_NAMESPACE
          * @param zoom
          */
 
-	    static void DrawCustom(Shader& screenShader, const glm::vec2& windowDimensions, const glm::vec2& cameraPos, float zoom);
+	    static void DrawCustom(Shader& screenShader);
 
 	    /**
          * @brief the function that draws all the quads and triangles queued without binding any shader
@@ -227,7 +227,7 @@ namespace TRCN_CORE_NAMESPACE
          * @param zoom zoom
          */
 
-	    static void DrawCustom(const glm::vec2& windowDimensions, const glm::vec2& cameraPos, float zoom);
+	    static void DrawCustom();
 
 		/**
 		 * @brief the function that delete all the openGL objects

@@ -312,6 +312,16 @@ namespace TRCN_CORE_NAMESPACE
                                const glm::vec2& spacing,
                                const Transform& transform = {glm::vec2(-0.9f, 0.9f), glm::vec2(0.05f, 0.05f)}, const glm::vec4& color = {0.2f, 0.8f, 0.2f, 1.f});
 
+        /*
+         * @brief draw the hud
+         * @note don't call that if you are already calling Renderer::Draw
+         * @param windowDimensions the dimensions of the window
+         * @param cameraPos the position of the camera (only needed in in-world text)
+         * @param zoom zoom (acts as a factor)
+         */
+
+        static void Draw(const glm::vec2& windowDimensions, const glm::vec2& cameraPos, float zoom);
+
 
         static constexpr size_t MaxHUDQuads    =            100;
         static constexpr size_t MaxHUDVertices = MaxHUDQuads * 4;
@@ -351,8 +361,6 @@ namespace TRCN_CORE_NAMESPACE
         inline static uint32_t _framesCount = 0;
 
         inline static uint32_t _previousFPS = 0;
-
-        static void draw(const glm::vec2& windowDimensions, const glm::vec2& cameraPos, float zoom);
 
         static void createHUDQuad(const glm::vec2& position, const glm::vec4& color, uint32_t textureIndex,
                                   const glm::vec2& scale, glm::mat4 matrix, const QuadTexCoords& coord,

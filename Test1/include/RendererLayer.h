@@ -59,6 +59,8 @@ private:
 
 	Trinacria::DSL::Shader _screenShader;
 
+    Trinacria::DSL::Shader _shadowShader;
+
     Trinacria::DSL::Transform _buttonTransform = Trinacria::DSL::Transform(glm::vec2(-0.9f, 0.f),
         glm::vec2(0.1f, 0.1f),0, glm::vec2(0.5f, 0.5f));
 

@@ -390,7 +390,7 @@ void Trinacria::DSL::Renderer::drawHelper(float zoom, const glm::vec2& windowDim
 
     Texture::ClearTextureSlots();
 
-    HUD::draw(windowDimensions, cameraPos, zoom);
+    HUD::Draw(windowDimensions, cameraPos, zoom);
 }
 
 void TRCN_CORE_NAMESPACE::Renderer::EndScene()
@@ -413,7 +413,7 @@ void Trinacria::DSL::Renderer::Draw(const glm::vec2& windowDimensions, const glm
     drawInScreen(_screenShader);
 }
 void Trinacria::DSL::Renderer::DrawCustom(
-    Shader& screenShader, const glm::vec2& windowDimensions, const glm::vec2& cameraPos, float zoom)
+    Shader& screenShader)
 {
     if (_antiAliasing) _multiSampledFrameBuffer.Bind();
     else _frameBuffer.Bind();
@@ -424,13 +424,11 @@ void Trinacria::DSL::Renderer::DrawCustom(
 
     _triangleOpenGLBuffer.BindVao();
     glDrawArrays(GL_TRIANGLES, 0, _triangleBuffer.size());
-
-    HUD::draw(windowDimensions, cameraPos, zoom);
 
     drawInScreen(screenShader);
 }
 
-void Trinacria::DSL::Renderer::DrawCustom(const glm::vec2& windowDimensions, const glm::vec2& cameraPos, float zoom)
+void Trinacria::DSL::Renderer::DrawCustom()
 {
     if (_antiAliasing) _multiSampledFrameBuffer.Bind();
     else _frameBuffer.Bind();
@@ -441,8 +439,6 @@ void Trinacria::DSL::Renderer::DrawCustom(const glm::vec2& windowDimensions, con
 
     _triangleOpenGLBuffer.BindVao();
     glDrawArrays(GL_TRIANGLES, 0, _triangleBuffer.size());
-
-    HUD::draw(windowDimensions, cameraPos, zoom);
 
     drawInScreen(_screenShader);
 }

@@ -132,7 +132,7 @@ void TRCN_CORE_NAMESPACE::HUD::FlushBuffers()
     _textIndices.clear();
 }
 
-void TRCN_CORE_NAMESPACE::HUD::draw(const glm::vec2& windowDimensions, const glm::vec2& cameraPos, float zoom)
+void TRCN_CORE_NAMESPACE::HUD::Draw(const glm::vec2& windowDimensions, const glm::vec2& cameraPos, float zoom)
 {
     _shader.Bind();
 
