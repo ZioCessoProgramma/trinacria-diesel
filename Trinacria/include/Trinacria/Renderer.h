@@ -230,6 +230,15 @@ namespace TRCN_CORE_NAMESPACE
 
 	    static void DrawCustom();
 
+	    /**
+         * @brief the function that draws all the quads and triangles queued
+         * @param windowDimensions the dimensions of the window
+         * @param cameraPos the position of the viewer or camera
+         * @param zoom zoom (acts as a factor)
+         */
+
+	    static void DrawShadows(const glm::vec2& windowDimensions, const glm::vec2& cameraPos, float zoom);
+
 		/**
 		 * @brief the function that delete all the openGL objects
 		 * @note to call at the end of the application
@@ -268,8 +277,8 @@ namespace TRCN_CORE_NAMESPACE
 		/**
 		 * @brief the shader's <<manager>>
 		 */
-		
-		static Shader ShaderProgram;
+	    
+	    inline static Shader ShaderProgram;
 
 		static constexpr size_t MaxQuads = 1000;
 		static constexpr size_t MaxQuadVertices = MaxQuads * 4;
@@ -279,21 +288,21 @@ namespace TRCN_CORE_NAMESPACE
 		static constexpr size_t MaxTrianglesVertices = MaxTriangles * 3;
 
 	private:
-		static std::vector<Vertex> _quadBuffer;
-		static std::vector<uint32_t> _quadIndexBuffer;
+		inline static std::vector<Vertex> _quadBuffer;
+		inline static std::vector<uint32_t> _quadIndexBuffer;
 
-		static std::vector<Vertex> _triangleBuffer;
+		inline static std::vector<Vertex> _triangleBuffer;
 
 	    inline static OpenGLBuffer _openGLBuffer;
 	    inline static OpenGLBuffer _triangleOpenGLBuffer;
 
-		static std::vector<std::pair<Texture*, uint32_t>> _textures;
+		inline static std::vector<std::pair<Texture*, uint32_t>> _textures;
 
 		static std::array<Material, 32> _materials;
-		static int _materialCount;
+		inline static int _materialCount;
 
-		static FrameBuffer _frameBuffer;
-		static Texture _colorAttachment;
+		inline static FrameBuffer _frameBuffer;
+		inline static Texture _colorAttachment;
 
 	    inline static OpenGLBuffer _screenOpenGLBuffer;
 
@@ -305,6 +314,8 @@ namespace TRCN_CORE_NAMESPACE
 	    inline static FrameBuffer _multiSampledFrameBuffer;
 
 	    inline static uint32_t _samplesUsed;
+
+	    inline static Shader _shadowShader;
 
 		static void attribPointer(uint32_t location, uint32_t nParameters, uint32_t parameterType,
 			size_t stride, void* offsetFromOrigin);

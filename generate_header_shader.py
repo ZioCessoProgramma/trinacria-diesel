@@ -64,11 +64,11 @@ def main():
 
         with open(shadersFolder / "shadow.frag") as quadFragFile:
             writeFromFileSrc(quadFragFile, "shadowFrag", genDir / "shaders.cpp")
-            writeFromFileH("shadowFrag", genDir / "shaders.cpp")
+            writeFromFileH("shadowFrag", genDir / "shaders.h")
 
         with open(shadersFolder / "shadow.vert") as quadVertFile:
             writeFromFileSrc(quadVertFile, "shadowVert", genDir / "shaders.cpp")
-            writeFromFileH("shadowVert", genDir / "shaders.cpp")
+            writeFromFileH("shadowVert", genDir / "shaders.h")
 
         with open(genDir / "shaders.h", "a") as shadersHeader:
             shadersHeader.write("\n")

@@ -17,22 +17,7 @@
 #include "Trinacria/hud.h"
 #include "Trinacria/lightSystem.h"
 
-std::vector<TRCN_CORE_NAMESPACE::Vertex> TRCN_CORE_NAMESPACE::Renderer::_quadBuffer;
-std::vector<uint32_t> TRCN_CORE_NAMESPACE::Renderer::_quadIndexBuffer;
-
-TRCN_CORE_NAMESPACE::Shader TRCN_CORE_NAMESPACE::Renderer::ShaderProgram;
-
-std::vector<TRCN_CORE_NAMESPACE::Vertex> TRCN_CORE_NAMESPACE::Renderer::_triangleBuffer;
-
-
-std::vector<std::pair<TRCN_CORE_NAMESPACE::Texture*, uint32_t>> TRCN_CORE_NAMESPACE::Renderer::_textures;
-
 std::array<TRCN_CORE_NAMESPACE::Material, 32> TRCN_CORE_NAMESPACE::Renderer::_materials;
-int TRCN_CORE_NAMESPACE::Renderer::_materialCount = 0;
-
-TRCN_CORE_NAMESPACE::FrameBuffer TRCN_CORE_NAMESPACE::Renderer::_frameBuffer;
-TRCN_CORE_NAMESPACE::Texture TRCN_CORE_NAMESPACE::Renderer::_colorAttachment;
-
 
 void TRCN_CORE_NAMESPACE::Renderer::Init(const glm::vec2& windowDimensions, GLFWwindow* window, bool antiAliasing)
 {
@@ -143,6 +128,7 @@ void Trinacria::DSL::Renderer::LoadDefaultShaders()
 {
     ShaderProgram.LoadDefaultShader(ShaderType::Quad);
     _screenShader.LoadDefaultShader(ShaderType::Screen);
+    _shadowShader.LoadDefaultShader(ShaderType::Shadow);
 }
 
 void TRCN_CORE_NAMESPACE::Renderer::createQuad(const glm::vec2& position, Texture* texture, const glm::vec2& size,
@@ -450,6 +436,22 @@ void Trinacria::DSL::Renderer::DrawCustom()
     glDrawArrays(GL_TRIANGLES, 0, _triangleBuffer.size());
 
     drawInScreen(_screenShader);
+}
+void Trinacria::DSL::Renderer::DrawShadows(const glm::vec2& windowDimensions, const glm::vec2& cameraPos, float zoom)
+{
+    _shadowShader.Bind();
+
+    glm::mat4 viewProjection = glm::scale(glm::mat4(1.f), glm::vec3(zoom, zoom, 1.f));
+
+    viewProjection = glm::scale(viewProjection,
+        glm::vec3(windowDimensions.y / windowDimensions.x, 1.f, 1.f));
+
+    viewProjection = glm::translate(viewProjection, glm::vec3(-cameraPos.x, -cameraPos.y, 0.f));
+
+    _shadowShader.SetUniformMat4("u_View", viewProjection);
+    _shadowShader.SetUniformFloat("u_HourInDegreesInClock", 90 * LightSystem::Hour / 12);
+
+    DrawCustom();
 }
 
 void TRCN_CORE_NAMESPACE::Renderer::FlushBuffers()

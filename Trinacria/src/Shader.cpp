@@ -246,5 +246,8 @@ void Trinacria::DSL::Shader::LoadDefaultShader(ShaderType shader)
         LoadStringAsShader(ShaderSet::GetScreenVert(), ShaderSet::GetScreenFrag());
         break;
     }
+    case ShaderType::Shadow:
+        LoadStringAsShader(ShaderSet::GetshadowVert(), ShaderSet::GetshadowFrag());
+        break;
     }
 }

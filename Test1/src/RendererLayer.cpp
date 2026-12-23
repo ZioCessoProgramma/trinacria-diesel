@@ -199,21 +199,7 @@ void RendererLayer::OnUpdate(float deltaTime)
 
     Trinacria::DSL::LightSystem::ProgressHour(3600, deltaTime);
 
-    _shadowShader.Bind();
-
-    glm::mat4 viewProjection = glm::scale(glm::mat4(1.f), glm::vec3(_cameraData.Zoom, _cameraData.Zoom, 1.f));
-
-    viewProjection = glm::scale(viewProjection,
-        glm::vec3(Application::Get()->GetWindowDimensions().y / Application ::Get()->GetWindowDimensions().x, 1.f, 1.f));
-
-    viewProjection = glm::translate(viewProjection, glm::vec3(-_cameraData.CameraPos.x, -_cameraData.CameraPos.y, 0.f));
-
-    _shadowShader.SetUniformMat4("u_View", viewProjection);
-    _shadowShader.SetUniformFloat("u_HourInDegreesInClock", 90 * Trinacria::DSL::LightSystem::Hour / 12);
-    //_shadowShader.SetUniformInt("u_IsAm", Trinacria::DSL::LightSystem::Hour <= 12);
-
-    Trinacria::DSL::Renderer::DrawCustom();
-
+    Trinacria::DSL::Renderer::DrawShadows(Application::Get()->GetWindowDimensions(), _cameraData.CameraPos, _cameraData.Zoom);
     Trinacria::DSL::Renderer::Draw(Application::Get()->GetWindowDimensions(), _cameraData.CameraPos, _cameraData.Zoom);
 
     Trinacria::DSL::Renderer::FlushBuffers();
@@ -251,8 +237,7 @@ void RendererLayer::OnAttach()
 		});
     }
 
-    Trinacria::DSL::Renderer::Init(Application::Get()->GetWindowDimensions(),
-        Application::Get()->GetWindow(), true);
+    Trinacria::DSL::Renderer::Init(Application::Get()->GetWindowDimensions(), Application::Get()->GetWindow(), true);
     Trinacria::DSL::Renderer::LoadDefaultShaders();
 
     Trinacria::DSL::LightSystem::Init();

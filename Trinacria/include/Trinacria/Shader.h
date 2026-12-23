@@ -13,7 +13,7 @@ namespace TRCN_CORE_NAMESPACE
 
     enum class ShaderType
     {
-        HUD, Quad, Text, Screen
+        HUD, Quad, Text, Screen, Shadow
     };
 
     /**
