@@ -64,6 +64,9 @@ void TRCN_CORE_NAMESPACE::Renderer::Init(const glm::vec2& windowDimensions, GLFW
     glVertexAttribIPointer(4, sizeof(int), GL_INT, sizeof(TRCN_CORE_NAMESPACE::Vertex),
         (void*)offsetof(TRCN_CORE_NAMESPACE::Vertex, MaterialIndex));
 
+    attribPointer(5, 1, GL_FLOAT,
+        sizeof(TRCN_CORE_NAMESPACE::Vertex), (void*)offsetof(TRCN_CORE_NAMESPACE::Vertex, Height));
+
 
     // triangle setup
 
@@ -79,6 +82,12 @@ void TRCN_CORE_NAMESPACE::Renderer::Init(const glm::vec2& windowDimensions, GLFW
 
     attribPointer(2, 2, GL_FLOAT, sizeof(TRCN_CORE_NAMESPACE::Vertex), (void*)offsetof(TRCN_CORE_NAMESPACE::Vertex, TexCoords));
     attribPointer(3, 4, GL_FLOAT, sizeof(TRCN_CORE_NAMESPACE::Vertex), (void*)offsetof(TRCN_CORE_NAMESPACE::Vertex, Color));
+
+    glEnableVertexAttribArray(4);
+    glVertexAttribIPointer(4, 1, GL_INT, sizeof(TRCN_CORE_NAMESPACE::Vertex), (void*)offsetof(TRCN_CORE_NAMESPACE::Vertex, MaterialIndex));
+
+    attribPointer(5, 1, GL_FLOAT,
+        sizeof(TRCN_CORE_NAMESPACE::Vertex), (void*)offsetof(TRCN_CORE_NAMESPACE::Vertex, Height));
 
     _quadBuffer.reserve(MaxQuadVertices);
     _quadIndexBuffer.reserve(MaxQuadIndices);
@@ -180,10 +189,10 @@ void TRCN_CORE_NAMESPACE::Renderer::createQuad(const glm::vec2& position, Textur
     glm::vec2 p2 = glm::vec2(transform * glm::vec4(position + size, 1.f, 1.f));
     glm::vec2 p3 = glm::vec2(transform * glm::vec4(position + glm::vec2(0.f, size.y), 1.f, 1.f));
 
-    _quadBuffer.emplace_back(p0, textureIndex, texCoords.Coord0, color, materialIndex);
-    _quadBuffer.emplace_back(p1, textureIndex, texCoords.Coord1, color, materialIndex);
-    _quadBuffer.emplace_back(p2, textureIndex, texCoords.Coord2, color, materialIndex);
-    _quadBuffer.emplace_back(p3, textureIndex, texCoords.Coord3, color, materialIndex);
+    _quadBuffer.emplace_back(p0, textureIndex, texCoords.Coord0, color, materialIndex, 0.f);
+    _quadBuffer.emplace_back(p1, textureIndex, texCoords.Coord1, color, materialIndex, 0.f);
+    _quadBuffer.emplace_back(p2, textureIndex, texCoords.Coord2, color, materialIndex, 1.f);
+    _quadBuffer.emplace_back(p3, textureIndex, texCoords.Coord3, color, materialIndex, 1.f);
 
     const size_t offset = _quadBuffer.size() - 4;
 
@@ -262,23 +271,23 @@ void TRCN_CORE_NAMESPACE::Renderer::createTriangle(const glm::vec2& position, Te
     glm::vec2 p3 = transform * glm::vec4(position.x, position.y + size.y, 1.f, 1.f);
 
 
-    _triangleBuffer.emplace_back(p0, textureIndex, texCoords.Coord0, color, materialIndex);
+    _triangleBuffer.emplace_back(p0, textureIndex, texCoords.Coord0, color, materialIndex, 0.f);
 
     if (orientation == TriangleOrientation::Orientation_LEFT)
     {
         glm::vec2 p1 = transform * glm::vec4(position.x - size.x, position.y, 1.f, 1.f);
         _triangleBuffer.emplace_back(p1, textureIndex,
-            texCoords.Coord1, color, materialIndex);
+            texCoords.Coord1, color, materialIndex, 0.f);
     }
     else if (orientation == TriangleOrientation::Orientation_RIGHT)
     {
         glm::vec2 p2 = transform * glm::vec4(position.x + size.x, position.y, 1.f, 1.f);
         _triangleBuffer.emplace_back(p2, textureIndex,
-            texCoords.Coord1, color, materialIndex);
+            texCoords.Coord1, color, materialIndex, 0.f);
     }
 
     _triangleBuffer.emplace_back(p3, textureIndex,
-        texCoords.Coord2, color, materialIndex);
+        texCoords.Coord2, color, materialIndex, 1.f);
 }
 
 void TRCN_CORE_NAMESPACE::Renderer::createTriangle(const glm::vec2& position, Sprite* sprite,

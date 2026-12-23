@@ -5,6 +5,7 @@ layout(location = 1) in int a_TextureIndex;
 layout(location = 2) in vec2 a_TexCoords;
 layout(location = 3) in vec4 a_Color;
 layout(location = 4) in int a_MaterialIndex;
+layout(location = 5) in float a_Height;
 
 uniform mat4 u_View;
 

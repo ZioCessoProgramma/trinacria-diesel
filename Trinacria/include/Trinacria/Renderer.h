@@ -101,9 +101,10 @@ namespace TRCN_CORE_NAMESPACE
 		glm::vec2 TexCoords;
 		glm::vec4 Color;
 		int MaterialIndex;
+	    float Height;
 
-		Vertex(const glm::vec2& pos, float textureIndex, const glm::vec2& texCoords, const glm::vec4& color, int materialIndex)
-		: Position(pos), TextureIndex(textureIndex), TexCoords(texCoords), Color(color), MaterialIndex(materialIndex) { }
+		Vertex(const glm::vec2& pos, float textureIndex, const glm::vec2& texCoords, const glm::vec4& color, int materialIndex, float height)
+		: Position(pos), TextureIndex(textureIndex), TexCoords(texCoords), Color(color), MaterialIndex(materialIndex), Height(height) { }
 	};
 
 	/**
