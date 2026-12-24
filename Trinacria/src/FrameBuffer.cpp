@@ -21,3 +21,12 @@ void Trinacria::DSL::FrameBuffer::BindAttachTexture(uint32_t attachment, uint32_
     Bind();
     glFramebufferTexture2D(GL_FRAMEBUFFER, attachment, textureType, textureId, 0);
 }
+void Trinacria::DSL::FrameBuffer::AttachRenderBuffer(uint32_t attachment, uint32_t renderBufferObject)
+{
+    glFramebufferRenderbuffer(GL_FRAMEBUFFER, attachment, GL_RENDERBUFFER, renderBufferObject);
+}
+void Trinacria::DSL::FrameBuffer::BoundAttachRenderBuffer(uint32_t attachment, uint32_t renderBufferObject)
+{
+    Bind();
+    AttachRenderBuffer(attachment, renderBufferObject);
+}

@@ -2,6 +2,7 @@
 
 #include <cstdint>
 
+#include "RenderBufferObject.h"
 #include "defs.h"
 
 namespace TRCN_CORE_NAMESPACE
@@ -41,6 +42,22 @@ namespace TRCN_CORE_NAMESPACE
 		 */
 
 		void BindAttachTexture(uint32_t attachment, uint32_t textureType, uint32_t textureId) const;
+
+	    /**
+	     * @brief attaches a render buffer object to a frame buffer
+	     * @param attachment openGL macro to say which buffers to attach
+	     * @param renderBufferObject the render buffer object id
+	     */
+
+	    static void AttachRenderBuffer(uint32_t attachment, uint32_t renderBufferObject);
+
+	    /**
+         * @brief attaches a render buffer object to a frame buffer and binds the framebuffer
+         * @param attachment openGL macro to say which buffers to attach
+         * @param renderBufferObject the render buffer object id
+         */
+
+	    void BoundAttachRenderBuffer(uint32_t attachment, uint32_t renderBufferObject);
 
         /**
 	     *

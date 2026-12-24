@@ -46,7 +46,7 @@ void TRCN_CORE_NAMESPACE::Renderer::Init(const glm::vec2& windowDimensions, GLFW
 
     glEnableVertexAttribArray(4);
 
-    glVertexAttribIPointer(4, sizeof(int), GL_INT, sizeof(TRCN_CORE_NAMESPACE::Vertex),
+    glVertexAttribIPointer(4, 1, GL_INT, sizeof(TRCN_CORE_NAMESPACE::Vertex),
         (void*)offsetof(TRCN_CORE_NAMESPACE::Vertex, MaterialIndex));
 
     attribPointer(5, 1, GL_FLOAT,
@@ -89,6 +89,8 @@ void TRCN_CORE_NAMESPACE::Renderer::Init(const glm::vec2& windowDimensions, GLFW
     _colorAttachment.GenerateTexture();
     _frameBuffer.GenFrameBuffer();
 
+    _rbo.Generate();
+
     if (!antiAliasing)
     {
         _colorAttachment.BoundTexImage(GL_RGBA, GL_RGBA, windowDimensions.x, windowDimensions.y,
@@ -96,10 +98,13 @@ void TRCN_CORE_NAMESPACE::Renderer::Init(const glm::vec2& windowDimensions, GLFW
 
         _frameBuffer.BindAttachTexture(GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, _colorAttachment.GetId());
         glBindTexture(GL_TEXTURE_2D, _colorAttachment.GetId());
+
+        _rbo.BoundStorage(GL_DEPTH24_STENCIL8, windowDimensions.x, windowDimensions.y);
+        _frameBuffer.BoundAttachRenderBuffer(GL_STENCIL_ATTACHMENT, _rbo.GetId());
     }
     else
     {
-        _samplesUsed = 4;
+        _samplesUsed = 8;
 
         glEnable(GL_MULTISAMPLE);
 
@@ -109,9 +114,13 @@ void TRCN_CORE_NAMESPACE::Renderer::Init(const glm::vec2& windowDimensions, GLFW
         _multiSampledTexture.MultiSampleTexImage(_samplesUsed, GL_RGBA,
         windowDimensions.x, windowDimensions.y);
 
+        _rbo.BoundMultiSampleStorage(GL_DEPTH24_STENCIL8, windowDimensions.x, windowDimensions.y, _samplesUsed);
+
         _multiSampledFrameBuffer.GenFrameBuffer();
         _multiSampledFrameBuffer.BindAttachTexture(GL_COLOR_ATTACHMENT0,
             GL_TEXTURE_2D_MULTISAMPLE, _multiSampledTexture.GetId());
+
+        _multiSampledFrameBuffer.BoundAttachRenderBuffer(GL_STENCIL_ATTACHMENT, _rbo.GetId());
 
         _colorAttachment.BoundTexImage(GL_RGBA, GL_RGBA, windowDimensions.x, windowDimensions.y,
         GL_UNSIGNED_BYTE, nullptr, GL_LINEAR);
@@ -124,7 +133,7 @@ void TRCN_CORE_NAMESPACE::Renderer::Init(const glm::vec2& windowDimensions, GLFW
     Shader::loadMaxTextures();
 }
 
-void Trinacria::DSL::Renderer::LoadDefaultShaders()
+void TRCN_CORE_NAMESPACE::Renderer::LoadDefaultShaders()
 {
     ShaderProgram.LoadDefaultShader(ShaderType::Quad);
     _screenShader.LoadDefaultShader(ShaderType::Screen);
@@ -351,7 +360,7 @@ _screenOpenGLBuffer.BoundVBOBufferData(sizeof(screenQuadVertices), screenQuadVer
     attribPointer(0, 2, GL_FLOAT, 2 * sizeof(float), nullptr);
 }
 
-void Trinacria::DSL::Renderer::drawHelper(float zoom, const glm::vec2& windowDimensions, const glm::vec2& cameraPos)
+void TRCN_CORE_NAMESPACE::Renderer::drawHelper(float zoom, const glm::vec2& windowDimensions, const glm::vec2& cameraPos)
 {
 
     if (_antiAliasing) _multiSampledFrameBuffer.Bind();
@@ -402,12 +411,12 @@ void TRCN_CORE_NAMESPACE::Renderer::Draw(Shader& screenShader, const glm::vec2& 
     drawInScreen(screenShader);
 }
 
-void Trinacria::DSL::Renderer::Draw(const glm::vec2& windowDimensions, const glm::vec2& cameraPos, float zoom)
+void TRCN_CORE_NAMESPACE::Renderer::Draw(const glm::vec2& windowDimensions, const glm::vec2& cameraPos, float zoom)
 {
     drawHelper(zoom, windowDimensions, cameraPos);
     drawInScreen(_screenShader);
 }
-void Trinacria::DSL::Renderer::DrawCustom(
+void TRCN_CORE_NAMESPACE::Renderer::DrawCustom(
     Shader& screenShader)
 {
     if (_antiAliasing) _multiSampledFrameBuffer.Bind();
@@ -423,7 +432,7 @@ void Trinacria::DSL::Renderer::DrawCustom(
     drawInScreen(screenShader);
 }
 
-void Trinacria::DSL::Renderer::DrawCustom()
+void TRCN_CORE_NAMESPACE::Renderer::DrawCustom()
 {
     if (_antiAliasing) _multiSampledFrameBuffer.Bind();
     else _frameBuffer.Bind();
@@ -437,8 +446,17 @@ void Trinacria::DSL::Renderer::DrawCustom()
 
     drawInScreen(_screenShader);
 }
-void Trinacria::DSL::Renderer::DrawShadows(const glm::vec2& windowDimensions, const glm::vec2& cameraPos, float zoom)
+void TRCN_CORE_NAMESPACE::Renderer::DrawShadows(const glm::vec2& windowDimensions, const glm::vec2& cameraPos, float zoom)
 {
+    // for shadows so they don't overlap
+
+    glEnable(GL_STENCIL_TEST);
+
+    glStencilFunc(GL_NOTEQUAL, 1, 0xff);
+    glStencilOp(GL_KEEP, GL_KEEP, GL_REPLACE);
+
+    glStencilMask(0xff);
+
     _shadowShader.Bind();
 
     glm::mat4 viewProjection = glm::scale(glm::mat4(1.f), glm::vec3(zoom, zoom, 1.f));
@@ -451,7 +469,19 @@ void Trinacria::DSL::Renderer::DrawShadows(const glm::vec2& windowDimensions, co
     _shadowShader.SetUniformMat4("u_View", viewProjection);
     _shadowShader.SetUniformFloat("u_HourInDegreesInClock", 90 * LightSystem::Hour / 12);
 
-    DrawCustom();
+    if (_antiAliasing) _multiSampledFrameBuffer.Bind();
+    else _frameBuffer.Bind();
+
+    _openGLBuffer.BindVao();
+
+    glDrawElements(GL_TRIANGLES, _quadIndexBuffer.size(), GL_UNSIGNED_INT, nullptr);
+
+    _triangleOpenGLBuffer.BindVao();
+    glDrawArrays(GL_TRIANGLES, 0, _triangleBuffer.size());
+
+    glClear(GL_STENCIL_BUFFER_BIT);
+    glDisable(GL_STENCIL_TEST);
+    glStencilMask(0);
 }
 
 void TRCN_CORE_NAMESPACE::Renderer::FlushBuffers()
@@ -492,7 +522,14 @@ void TRCN_CORE_NAMESPACE::Renderer::OnResize(const glm::vec2& windowDimensions)
     {
         _multiSampledTexture.Bind(GL_TEXTURE_2D_MULTISAMPLE);
         _multiSampledTexture.MultiSampleTexImage(_samplesUsed, GL_RGBA, windowDimensions.x, windowDimensions.y);
+
+        _rbo.BoundMultiSampleStorage(GL_STENCIL_INDEX8, windowDimensions.x, windowDimensions.y, _samplesUsed);
     }
+    else
+    {
+        _rbo.BoundStorage(GL_STENCIL_INDEX8, windowDimensions.x, windowDimensions.y);
+    }
+
 
     glViewport(0, 0, windowDimensions.x, windowDimensions.y);
 
@@ -560,7 +597,7 @@ void TRCN_CORE_NAMESPACE::Renderer::CreateQuad(const QuadData& quadData)
                    quadData.Color, quadData.MaterialIndex, quadData.transform.GetMatrix());
     }
 }
-void Trinacria::DSL::Renderer::CreateTerrain(
+void TRCN_CORE_NAMESPACE::Renderer::CreateTerrain(
     const std::vector<QuadData>& quadDatas, const std::vector<TriangleData>& triangleDatas,
     Shader& screenShader, const glm::vec2& windowDimensions, const glm::vec2& cameraPos, float zoom)
 {
@@ -578,7 +615,7 @@ void Trinacria::DSL::Renderer::CreateTerrain(
     Draw(screenShader, windowDimensions, cameraPos, zoom);
 }
 
-void Trinacria::DSL::Renderer::CreateTerrain(
+void TRCN_CORE_NAMESPACE::Renderer::CreateTerrain(
     const std::vector<QuadData>& quadDatas, const std::vector<TriangleData>& triangleDatas,
     const glm::vec2& windowDimensions, const glm::vec2& cameraPos, float zoom)
 {

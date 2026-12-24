@@ -4,13 +4,14 @@
 #include "Texture.h"
 #include <vector>
 
-#include "log.h"
+#include "Buffer.h"
+#include "GLFW/glfw3.h"
 #include "Materials.h"
+#include "RenderBufferObject.h"
 #include "Shader.h"
 #include "Transform.h"
-#include "GLFW/glfw3.h"
 #include "Trinacria/FrameBuffer.h"
-#include "Buffer.h"
+#include "log.h"
 
 namespace TRCN_CORE_NAMESPACE
 {
@@ -214,18 +215,12 @@ namespace TRCN_CORE_NAMESPACE
 	    /**
          * @brief the function that draws all the quads and triangles queued without binding any shader
          * @param screenShader the shader used to process the final texture
-         * @param windowDimensions
-         * @param cameraPos
-         * @param zoom
          */
 
 	    static void DrawCustom(Shader& screenShader);
 
 	    /**
          * @brief the function that draws all the quads and triangles queued without binding any shader
-         * @param windowDimensions the dimensions of the window
-         * @param cameraPos the position of the viewer or camera
-         * @param zoom zoom
          */
 
 	    static void DrawCustom();
@@ -303,6 +298,7 @@ namespace TRCN_CORE_NAMESPACE
 
 		inline static FrameBuffer _frameBuffer;
 		inline static Texture _colorAttachment;
+	    inline static RenderBufferObject _rbo;
 
 	    inline static OpenGLBuffer _screenOpenGLBuffer;
 
