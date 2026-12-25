@@ -365,6 +365,9 @@ namespace TRCN_CORE_NAMESPACE
 	    static void initScreen();
 
         static void drawHelper(float zoom, const glm::vec2& windowDimensions, const glm::vec2& cameraPos);
+
+	    static void bindTextures(Shader& shader);
+	    static void setupViewProjection(Shader& shader, float zoom, const glm::vec2& windowDimensions, const glm::vec2& cameraPos);
 	};
 
 }

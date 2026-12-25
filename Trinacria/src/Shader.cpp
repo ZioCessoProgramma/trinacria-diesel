@@ -247,7 +247,11 @@ void Trinacria::DSL::Shader::LoadDefaultShader(ShaderType shader)
         break;
     }
     case ShaderType::Shadow:
-        LoadStringAsShader(ShaderSet::GetshadowVert(), ShaderSet::GetshadowFrag());
+    {
+        std::string newSrc = ShaderSet::GetshadowFrag();
+        applyCoreTransformation(newSrc);
+        LoadStringAsShader(ShaderSet::GetshadowVert(), newSrc);
         break;
+    }
     }
 }

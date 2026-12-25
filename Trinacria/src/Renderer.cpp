@@ -366,25 +366,6 @@ void TRCN_CORE_NAMESPACE::Renderer::drawHelper(float zoom, const glm::vec2& wind
     if (_antiAliasing) _multiSampledFrameBuffer.Bind();
     else _frameBuffer.Bind();
 
-    ShaderProgram.Bind();
-
-    for (auto& element : _textures)
-    {
-        std::string uniformName = std::string("u_Textures[") + std::to_string(element.second) + std::string("]");
-
-        ShaderProgram.SetUniformInt(uniformName.c_str(), element.second - 1);
-
-        element.first->Bind(element.second + GL_TEXTURE0 - 1, GL_TEXTURE_2D);
-    }
-
-    glm::mat4 viewProjection = glm::scale(glm::mat4(1.f), glm::vec3(zoom, zoom, 1.f));
-
-    viewProjection = glm::scale(viewProjection, glm::vec3(windowDimensions.y / windowDimensions.x, 1.f, 1.f));
-    viewProjection = glm::translate(viewProjection, glm::vec3(-cameraPos.x, -cameraPos.y, 0.f));
-
-    ShaderProgram.Bind();
-    ShaderProgram.SetUniformMat4("u_View", viewProjection);
-
     _openGLBuffer.BindVao();
 
     glDrawElements(GL_TRIANGLES, _quadIndexBuffer.size(), GL_UNSIGNED_INT, nullptr);
@@ -392,9 +373,30 @@ void TRCN_CORE_NAMESPACE::Renderer::drawHelper(float zoom, const glm::vec2& wind
     _triangleOpenGLBuffer.BindVao();
     glDrawArrays(GL_TRIANGLES, 0, _triangleBuffer.size());
 
-    Texture::ClearTextureSlots();
+}
+void Trinacria::DSL::Renderer::bindTextures(Shader& shader)
+{
+    shader.Bind();
 
-    HUD::Draw(windowDimensions, cameraPos, zoom);
+    for (auto& element : _textures)
+    {
+        std::string uniformName = std::string("u_Textures[") + std::to_string(element.second) + std::string("]");
+
+        shader.SetUniformInt(uniformName.c_str(), element.second - 1);
+
+        element.first->Bind(element.second + GL_TEXTURE0 - 1, GL_TEXTURE_2D);
+    }
+}
+void Trinacria::DSL::Renderer::setupViewProjection(
+    Shader& shader, float zoom, const glm::vec2& windowDimensions, const glm::vec2& cameraPos)
+{
+    glm::mat4 viewProjection = glm::scale(glm::mat4(1.f), glm::vec3(zoom, zoom, 1.f));
+
+    viewProjection = glm::scale(viewProjection, glm::vec3(windowDimensions.y / windowDimensions.x, 1.f, 1.f));
+    viewProjection = glm::translate(viewProjection, glm::vec3(-cameraPos.x, -cameraPos.y, 0.f));
+
+    shader.Bind();
+    shader.SetUniformMat4("u_View", viewProjection);
 }
 
 void TRCN_CORE_NAMESPACE::Renderer::EndScene()
@@ -407,13 +409,27 @@ void TRCN_CORE_NAMESPACE::Renderer::EndScene()
 
 void TRCN_CORE_NAMESPACE::Renderer::Draw(Shader& screenShader, const glm::vec2& windowDimensions, const glm::vec2& cameraPos, float zoom)
 {
+    bindTextures(ShaderProgram);
+    setupViewProjection(ShaderProgram, zoom, windowDimensions, cameraPos);
     drawHelper(zoom, windowDimensions, cameraPos);
+
+    Texture::ClearTextureSlots();
+
+    HUD::Draw(windowDimensions, cameraPos, zoom);
+
     drawInScreen(screenShader);
 }
 
 void TRCN_CORE_NAMESPACE::Renderer::Draw(const glm::vec2& windowDimensions, const glm::vec2& cameraPos, float zoom)
 {
+    bindTextures(ShaderProgram);
+    setupViewProjection(ShaderProgram, zoom, windowDimensions, cameraPos);
     drawHelper(zoom, windowDimensions, cameraPos);
+
+    Texture::ClearTextureSlots();
+
+    HUD::Draw(windowDimensions, cameraPos, zoom);
+
     drawInScreen(_screenShader);
 }
 void TRCN_CORE_NAMESPACE::Renderer::DrawCustom(
@@ -459,25 +475,14 @@ void TRCN_CORE_NAMESPACE::Renderer::DrawShadows(const glm::vec2& windowDimension
 
     _shadowShader.Bind();
 
-    glm::mat4 viewProjection = glm::scale(glm::mat4(1.f), glm::vec3(zoom, zoom, 1.f));
+    setupViewProjection(_shadowShader, zoom, windowDimensions, cameraPos);
 
-    viewProjection = glm::scale(viewProjection,
-        glm::vec3(windowDimensions.y / windowDimensions.x, 1.f, 1.f));
-
-    viewProjection = glm::translate(viewProjection, glm::vec3(-cameraPos.x, -cameraPos.y, 0.f));
-
-    _shadowShader.SetUniformMat4("u_View", viewProjection);
     _shadowShader.SetUniformFloat("u_HourInDegreesInClock", 90 * LightSystem::Hour / 12);
 
-    if (_antiAliasing) _multiSampledFrameBuffer.Bind();
-    else _frameBuffer.Bind();
+    bindTextures(_shadowShader);
+    drawHelper(zoom, windowDimensions, cameraPos);
 
-    _openGLBuffer.BindVao();
-
-    glDrawElements(GL_TRIANGLES, _quadIndexBuffer.size(), GL_UNSIGNED_INT, nullptr);
-
-    _triangleOpenGLBuffer.BindVao();
-    glDrawArrays(GL_TRIANGLES, 0, _triangleBuffer.size());
+    Texture::ClearTextureSlots();
 
     glClear(GL_STENCIL_BUFFER_BIT);
     glDisable(GL_STENCIL_TEST);

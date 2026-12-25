@@ -10,12 +10,12 @@ layout(location = 5) in float a_Height;
 uniform mat4 u_View;
 uniform float u_HourInDegreesInClock;
 
+out vec2 TexCoords;
+flat out int TextureIndex;
+
 void main()
 {
-    /*vec2 pos = vec2(a_Pos.x + a_Height / 1.1f * cos(radians(u_HourInDegreesInClock)),
-        a_Pos.y + a_Height / 1.1f * sin(radians(u_HourInDegreesInClock)) / 4.f);
 
-    gl_Position = u_View * vec4(pos, 0.f, 1.f);*/
 
     float heightFromGround = 0.8f;
 
@@ -26,4 +26,7 @@ void main()
     groundY + heightFromGround / 1.1f * sin(angle));
 
     gl_Position = u_View * vec4(pos, 0.0, 1.f);
+
+    TexCoords = a_TexCoords;
+    TextureIndex = a_TextureIndex;
 }

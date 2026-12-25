@@ -246,8 +246,6 @@ void RendererLayer::OnAttach()
 
     Trinacria::DSL::HUD::AddOnClickFunction([] {TRCN_LOG("Hello Guys!");}, _buttonTransform);
     Trinacria::DSL::HUD::AddOnClickFunction([] {TRCN_LOG("Hello Girls!");}, _buttonTransform1);
-
-    _shadowShader.LoadShader("../shaders/shadow.vert", "../shaders/shadow.frag");
 }
 
 void RendererLayer::OnDetach()
