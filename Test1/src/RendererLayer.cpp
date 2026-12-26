@@ -197,7 +197,7 @@ void RendererLayer::OnUpdate(float deltaTime)
 
     Trinacria::DSL::HUD::EndHUD();
 
-    Trinacria::DSL::LightSystem::ProgressHour(3600, deltaTime);
+    Trinacria::DSL::LightSystem::ProgressHour(3600 / 2, deltaTime);
 
     Trinacria::DSL::Renderer::DrawShadows(Application::Get()->GetWindowDimensions(), _cameraData.CameraPos, _cameraData.Zoom);
     Trinacria::DSL::Renderer::Draw(Application::Get()->GetWindowDimensions(), _cameraData.CameraPos, _cameraData.Zoom);
@@ -230,11 +230,11 @@ void RendererLayer::OnAttach()
 
     if (layer)
     {
-	layer->DangerZoneEnteredDispatcher.RegistCallback(OnEnteredDangerZone);
+	    layer->DangerZoneEnteredDispatcher.RegistCallback(OnEnteredDangerZone);
 
-	layer->DangerZoneExitedDispatcher.RegistCallback([](const DangerZoneExitedEvent& event) {
-		color = event.GetColorToRestore();
-		});
+	    layer->DangerZoneExitedDispatcher.RegistCallback([](const DangerZoneExitedEvent& event) {
+		    color = event.GetColorToRestore();
+		    });
     }
 
     Trinacria::DSL::Renderer::Init(Application::Get()->GetWindowDimensions(), Application::Get()->GetWindow(), true);

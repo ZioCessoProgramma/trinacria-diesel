@@ -12,11 +12,10 @@ uniform float u_HourInDegreesInClock;
 
 out vec2 TexCoords;
 flat out int TextureIndex;
+out vec2 FragPos;
 
 void main()
 {
-
-
     float heightFromGround = 0.8f;
 
     float angle = radians(u_HourInDegreesInClock);
@@ -29,4 +28,5 @@ void main()
 
     TexCoords = a_TexCoords;
     TextureIndex = a_TextureIndex;
+    FragPos = a_Pos;
 }

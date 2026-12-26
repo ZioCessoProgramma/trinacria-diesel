@@ -3,6 +3,7 @@
 #include "defs.h"
 #include <glm/glm.hpp>
 
+#include "Renderer.h"
 #include "Texture.h"
 
 namespace TRCN_CORE_NAMESPACE
@@ -188,6 +189,5 @@ namespace TRCN_CORE_NAMESPACE
         static int _pointLightIndex;
         static int _spotLightIndex;
         static int _dirLightIndex;
-
     };
 }

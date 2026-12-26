@@ -112,27 +112,39 @@ void Trinacria::DSL::LightSystem::Done()
 {
     _pointTexture.BoundSubImage(GL_RGBA, MAX_POINT_LIGHTS * 2, 1, GL_FLOAT, _pointLights.data());
 
+    Renderer::ShaderProgram.Bind();
+
     Renderer::ShaderProgram.SetUniformInt("u_PointLights",
         _pointTexture.GetTextureChosenSlot() - GL_TEXTURE0);
-
-    memset(_pointLights.data(), 0, sizeof(_pointLights));
 
     _spotTexture.BoundSubImage(GL_RGBA, MAX_SPOT_LIGHTS * 3, 1, GL_FLOAT, _spotLights.data());
 
     Renderer::ShaderProgram.SetUniformInt("u_SpotLights",
         _spotTexture.GetTextureChosenSlot() - GL_TEXTURE0);
 
-    memset(_spotLights.data(), 0, sizeof(_spotLights));
-
     _directionalTexture.BoundSubImage(GL_RGBA, MAX_DIRECTIONAL_LIGHTS * 2, 1, GL_FLOAT, _dirLights.data());
 
     Renderer::ShaderProgram.SetUniformInt("u_DirLights",
         _directionalTexture.GetTextureChosenSlot() - GL_TEXTURE0);
 
+    Renderer::GetShadowShader().Bind();
+
+    _pointTexture.Bind(GL_TEXTURE_2D);
+
+    Renderer::GetShadowShader().SetUniformInt("u_PointLights",
+    _pointTexture.GetTextureChosenSlot() - GL_TEXTURE0);
+
+    _spotTexture.Bind(GL_TEXTURE_2D);
+
+    Renderer::GetShadowShader().SetUniformInt("u_SpotLights",
+    _spotTexture.GetTextureChosenSlot() - GL_TEXTURE0);
+
     memset(_dirLights.data(), 0, sizeof(_dirLights));
+    memset(_pointLights.data(), 0, sizeof(_pointLights));
+    memset(_spotLights.data(), 0, sizeof(_spotLights));
 
+    Renderer::ShaderProgram.Bind();
     Renderer::ShaderProgram.SetUniformFloat("u_Hour", Hour);
-
 }
 
 void Trinacria::DSL::LightSystem::Cleanup()

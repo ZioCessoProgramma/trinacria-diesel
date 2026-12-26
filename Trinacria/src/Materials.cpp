@@ -3,6 +3,8 @@
 
 void TRCN_CORE_NAMESPACE::Material::SetUniforms(int materialIndex) const
 {
+    Renderer::ShaderProgram.Bind();
+
     Renderer::ShaderProgram.SetUniformVec3(std::format("u_Materials[{}].ambient",
         materialIndex).c_str(), Ambient);
 

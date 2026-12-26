@@ -269,6 +269,20 @@ namespace TRCN_CORE_NAMESPACE
 
 		static void OnResize(const glm::vec2& windowDimensions);
 
+        /**
+	     * @brief return the shadow shader program. You don't need to touch, touch it only if you know what you're doing
+	     * @return the shadow shader program
+	     */
+
+        static Shader& GetShadowShader() { return _shadowShader; }
+
+	    /**
+         * @brief return the screen shader program. You don't need to touch, touch it only if you know what you're doing
+         * @return the screen shader program
+         */
+
+	    static Shader& GetScreenShader() { return _screenShader; };
+
 		/**
 		 * @brief the shader's <<manager>>
 		 */

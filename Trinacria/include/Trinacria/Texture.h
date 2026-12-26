@@ -139,16 +139,17 @@ namespace TRCN_CORE_NAMESPACE
 		/**
 		 * @brief binds the texture
 		 * @param textureSlot the texture slot to bind the texture
-		 * @param slot where to bind the texture
+		 * @param target where to bind the texture
 		 */
 
-		virtual void Bind(uint32_t textureSlot, uint32_t slot);
+		virtual void Bind(uint32_t textureSlot, uint32_t target);
 
 		/**
 		 * @brief binds the texture to first available texture slot
+		 * @param target where to bind texture
 		 */
 
-		virtual void Bind(uint32_t slot);
+		virtual void Bind(uint32_t target);
 
 		/**
 		 * @brief clean up the texture
