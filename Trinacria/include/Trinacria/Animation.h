@@ -22,12 +22,11 @@ namespace TRCN_CORE_NAMESPACE
 		/**
 		 * @brief advances the animation and draws the current frame
 		 * @param deltaTime time elapsed since the last call
-		 * @param position where to draw the animation
-		 * @param color tint of the animation, defaults to white
-		 * @param materialIndex the material's index to use, defaults to 0
+         * @param data the data of the quad
+         * @note use the constructor with neither the texture nor the sprite
 		 */
 
-		void Play(float deltaTime, const glm::vec2& position, const glm::vec4& color = glm::vec4(1.f), int materialIndex = 0)
+	    void Play(float deltaTime, QuadData data)
 		{
 			_accumulatedDeltaTime += deltaTime;
 
@@ -43,8 +42,7 @@ namespace TRCN_CORE_NAMESPACE
 				_accumulatedDeltaTime = 0.f;
 			}
 
-			Transform transform(position, glm::vec2(0.5f));
-			QuadData data(transform, &_sprites[_currentSpriteIndex], materialIndex, color);
+	        data.sprite = &_sprites[_currentSpriteIndex];
 
 			Renderer::CreateQuad(data);
 			

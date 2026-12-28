@@ -4,7 +4,6 @@
 #include "Sprite.h"
 #include "Texture.h"
 #include "Transform.h"
-#include "Renderer.h"
 
 namespace TRCN_CORE_NAMESPACE
 {
@@ -23,8 +22,9 @@ namespace TRCN_CORE_NAMESPACE
          * @note use this only when dealing with textured quads. If it is plain color omit the texture parameter, it has a special constructor
          */
 
-        QuadData(const Transform& transform, Texture* texture, int materialIndex = 0, const glm::vec4& color = glm::vec4(1.f)) :
-            transform(transform), texture(texture), Color(color), MaterialIndex(materialIndex){ }
+        QuadData(const Transform& transform, Texture* texture, ShadowType shadowType = AngleFromGround,
+            const glm::vec4& color = glm::vec4(1.f), int materialIndex = 0) :
+            transform(transform), texture(texture), Color(color), MaterialIndex(materialIndex), shadowType{shadowType} { }
 
         /**
          * @brief constructor for quad with sprites
@@ -35,8 +35,8 @@ namespace TRCN_CORE_NAMESPACE
          * @note use this only when dealing with sprite quads. If it is plain color omit the sprite parameter, it has a special constructor
          */
 
-        QuadData(const Transform& transform, Sprite* sprite, int materialIndex = 0, const glm::vec4& color = glm::vec4(1.f)) :
-            transform(transform), sprite(sprite), Color(color), MaterialIndex(materialIndex) { }
+        QuadData(const Transform& transform, Sprite* sprite, ShadowType shadowType = AngleFromGround, int materialIndex = 0, const glm::vec4& color = glm::vec4(1.f)) :
+            transform(transform), sprite(sprite), Color(color), MaterialIndex(materialIndex), shadowType{shadowType}{ }
 
         /**
          * @brief the constructor for plain color quads
@@ -45,8 +45,10 @@ namespace TRCN_CORE_NAMESPACE
          * @param materialIndex the index of the desired material
          */
 
-        QuadData(const Transform& transform, const glm::vec4& color = glm::vec4(1.f), int materialIndex = 0) :
-            transform(transform), Color(color), MaterialIndex(materialIndex) { }
+        QuadData(const Transform& transform, ShadowType shadowType = AngleFromGround, const glm::vec4& color = glm::vec4(1.f), int materialIndex = 0) :
+            transform(transform), Color(color), MaterialIndex(materialIndex), shadowType{shadowType} { }
+
+        QuadData() = default;
 
         /**
          * @brief the transform of the quad, it has position, scale, rotation etc...
@@ -85,8 +87,13 @@ namespace TRCN_CORE_NAMESPACE
          * @note change it only if you know what you are doing
          */
 
-        QuadTexCoords TexCoords = QuadTexCoords(glm::vec2(0.f), glm::vec2(1.f, 0.f),
-                                                glm::vec2(1.f), glm::vec2(0.f, 1.f));
+        QuadTexCoords TexCoords = QuadTexCoords(glm::vec2(0.f), glm::vec2(1.f, 0.f), glm::vec2(1.f), glm::vec2(0.f, 1.f));
+
+        /**
+         * @brief what technique to use to draw shadows
+         */
+
+        ShadowType shadowType;
     };
 
     /**
@@ -104,11 +111,12 @@ namespace TRCN_CORE_NAMESPACE
          * @note use this only when dealing with textured triangles. If it is plain color omit the texture parameter, it has a special constructor
          */
 
-        TriangleData(const Transform& transform, Texture* texture,
+        TriangleData(const Transform& transform, Texture* texture, ShadowType shadowType = AngleFromGround,
             int materialIndex = 0,
             TriangleOrientation orientation = TriangleOrientation::Orientation_RIGHT,
             const glm::vec4& color = glm::vec4(1.f)) :
-                transform(transform), texture(texture), Orientation(orientation), Color(color), MaterialIndex(materialIndex) { }
+                transform(transform), texture(texture), Orientation(orientation),
+        Color(color), MaterialIndex(materialIndex), shadowType(shadowType) { }
 
         /**
          * @brief constructor for triangle with sprite
@@ -121,10 +129,11 @@ namespace TRCN_CORE_NAMESPACE
          */
 
         TriangleData(const Transform& transform,
-            Sprite* sprite, int materialIndex = 0,
+            Sprite* sprite, ShadowType shadowType = AngleFromGround, int materialIndex = 0,
             TriangleOrientation orientation = TriangleOrientation::Orientation_RIGHT,
             const glm::vec4& color = glm::vec4(1.f)) :
-                transform(transform), sprite(sprite), Orientation(orientation), Color(color), MaterialIndex(materialIndex) { }
+                transform(transform), sprite(sprite), Orientation(orientation),
+        Color(color), MaterialIndex(materialIndex), shadowType(shadowType) { }
 
         /**
          * @brief constructor for triangle with sprite
@@ -134,11 +143,14 @@ namespace TRCN_CORE_NAMESPACE
          * @param color the color of the triangle
          */
 
-        TriangleData(const Transform& transform,
+        TriangleData(const Transform& transform, ShadowType shadowType = AngleFromGround,
             int materialIndex = 0,
             TriangleOrientation orientation = TriangleOrientation::Orientation_RIGHT,
             const glm::vec4& color = glm::vec4(1.f)) :
-            transform(transform), Orientation(orientation), Color(color), MaterialIndex(materialIndex) { }
+            transform(transform), Orientation(orientation), Color(color),
+        MaterialIndex(materialIndex), shadowType(shadowType) { }
+
+        TriangleData() = default;
 
         /**
          * @brief the transform of the quad, it has position, scale, rotation etc...
@@ -185,5 +197,10 @@ namespace TRCN_CORE_NAMESPACE
         
         TriangleTexCoords TexCoords = TriangleTexCoords(glm::vec2(0.f), glm::vec2(1.f, 0.f),
                                                         glm::vec2(0.f, 1.f));
+        /**
+         * @brief what technique to use to draw shadows
+         */
+
+        ShadowType shadowType;
     };
 }

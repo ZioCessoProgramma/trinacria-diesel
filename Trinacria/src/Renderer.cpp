@@ -24,55 +24,20 @@ void TRCN_CORE_NAMESPACE::Renderer::Init(const glm::vec2& windowDimensions, GLFW
     _openGLBuffer.Generate();
     _openGLBuffer.BindAll();
 
-    glBufferData(GL_ARRAY_BUFFER, MaxQuadVertices * sizeof(Vertex), nullptr, GL_DYNAMIC_DRAW);
-
     OpenGLBuffer::VBOBufferData(MaxQuadVertices * sizeof(Vertex), nullptr, GL_DYNAMIC_DRAW);
 
     OpenGLBuffer::EBOBufferData(MaxQuadIndices * sizeof(uint32_t), nullptr, GL_DYNAMIC_DRAW);
 
-    attribPointer(0, 2, GL_FLOAT, sizeof(TRCN_CORE_NAMESPACE::Vertex),
-        (void*)offsetof(TRCN_CORE_NAMESPACE::Vertex, Position));
- 
-    glEnableVertexAttribArray(1);
-
-    glVertexAttribIPointer(1, 1, GL_INT, sizeof(TRCN_CORE_NAMESPACE::Vertex),
-        (void*)offsetof(TRCN_CORE_NAMESPACE::Vertex, TextureIndex));
-
-    attribPointer(2, 2, GL_FLOAT, sizeof(TRCN_CORE_NAMESPACE::Vertex),
-        (void*)offsetof(TRCN_CORE_NAMESPACE::Vertex, TexCoords));
-
-    attribPointer(3, 4, GL_FLOAT, sizeof(TRCN_CORE_NAMESPACE::Vertex),
-        (void*)offsetof(TRCN_CORE_NAMESPACE::Vertex, Color));
-
-    glEnableVertexAttribArray(4);
-
-    glVertexAttribIPointer(4, 1, GL_INT, sizeof(TRCN_CORE_NAMESPACE::Vertex),
-        (void*)offsetof(TRCN_CORE_NAMESPACE::Vertex, MaterialIndex));
-
-    attribPointer(5, 1, GL_FLOAT,
-        sizeof(TRCN_CORE_NAMESPACE::Vertex), (void*)offsetof(TRCN_CORE_NAMESPACE::Vertex, Height));
-
+    setupAttributes();
 
     // triangle setup
 
     _triangleOpenGLBuffer.Generate(false);
     _triangleOpenGLBuffer.BindAll();
 
-    OpenGLBuffer::VBOBufferData(MaxTrianglesVertices * sizeof(Vertex), nullptr, GL_DYNAMIC_DRAW);
+    OpenGLBuffer::VBOBufferData(MaxTrianglesVertices, nullptr, GL_DYNAMIC_DRAW);
 
-    attribPointer(0, 2, GL_FLOAT, sizeof(TRCN_CORE_NAMESPACE::Vertex), (void*)offsetof(TRCN_CORE_NAMESPACE::Vertex, Position));
-
-    glEnableVertexAttribArray(1);
-    glVertexAttribIPointer(1, 1, GL_INT, sizeof(TRCN_CORE_NAMESPACE::Vertex), (void*)offsetof(TRCN_CORE_NAMESPACE::Vertex, TextureIndex));
-
-    attribPointer(2, 2, GL_FLOAT, sizeof(TRCN_CORE_NAMESPACE::Vertex), (void*)offsetof(TRCN_CORE_NAMESPACE::Vertex, TexCoords));
-    attribPointer(3, 4, GL_FLOAT, sizeof(TRCN_CORE_NAMESPACE::Vertex), (void*)offsetof(TRCN_CORE_NAMESPACE::Vertex, Color));
-
-    glEnableVertexAttribArray(4);
-    glVertexAttribIPointer(4, 1, GL_INT, sizeof(TRCN_CORE_NAMESPACE::Vertex), (void*)offsetof(TRCN_CORE_NAMESPACE::Vertex, MaterialIndex));
-
-    attribPointer(5, 1, GL_FLOAT,
-        sizeof(TRCN_CORE_NAMESPACE::Vertex), (void*)offsetof(TRCN_CORE_NAMESPACE::Vertex, Height));
+    setupAttributes();
 
     _quadBuffer.reserve(MaxQuadVertices);
     _quadIndexBuffer.reserve(MaxQuadIndices);
@@ -140,9 +105,11 @@ void TRCN_CORE_NAMESPACE::Renderer::LoadDefaultShaders()
     _shadowShader.LoadDefaultShader(ShaderType::Shadow);
 }
 
-void TRCN_CORE_NAMESPACE::Renderer::createQuad(const glm::vec2& position, Texture* texture, const glm::vec2& size,
-                                               const glm::vec4& color, int materialIndex, const glm::mat4& transform,
-                                               const QuadTexCoords& texCoords)
+void TRCN_CORE_NAMESPACE::Renderer::createQuad(
+    const glm::vec2& position,
+    Texture* texture, const glm::vec2& size,
+    const glm::vec4& color, int materialIndex,
+    const glm::mat4& transform, const QuadTexCoords& texCoords, ShadowType shadowType)
 {
     if (_quadBuffer.size() >= MaxQuadVertices)
     {
@@ -184,10 +151,10 @@ void TRCN_CORE_NAMESPACE::Renderer::createQuad(const glm::vec2& position, Textur
     glm::vec2 p2 = glm::vec2(transform * glm::vec4(position + size, 1.f, 1.f));
     glm::vec2 p3 = glm::vec2(transform * glm::vec4(position + glm::vec2(0.f, size.y), 1.f, 1.f));
 
-    _quadBuffer.emplace_back(p0, textureIndex, texCoords.Coord0, color, materialIndex, 0.f);
-    _quadBuffer.emplace_back(p1, textureIndex, texCoords.Coord1, color, materialIndex, 0.f);
-    _quadBuffer.emplace_back(p2, textureIndex, texCoords.Coord2, color, materialIndex, 1.f);
-    _quadBuffer.emplace_back(p3, textureIndex, texCoords.Coord3, color, materialIndex, 1.f);
+    _quadBuffer.emplace_back(p0, textureIndex, texCoords.Coord0, color, materialIndex, 0.f, shadowType);
+    _quadBuffer.emplace_back(p1, textureIndex, texCoords.Coord1, color, materialIndex, 0.f, shadowType);
+    _quadBuffer.emplace_back(p2, textureIndex, texCoords.Coord2, color, materialIndex, 1.f, shadowType);
+    _quadBuffer.emplace_back(p3, textureIndex, texCoords.Coord3, color, materialIndex, 1.f, shadowType);
 
     const size_t offset = _quadBuffer.size() - 4;
 
@@ -200,13 +167,19 @@ void TRCN_CORE_NAMESPACE::Renderer::createQuad(const glm::vec2& position, Textur
     _quadIndexBuffer.push_back(offset);
 }
 
-void TRCN_CORE_NAMESPACE::Renderer::createQuad(const glm::vec2& position, Sprite* sprite, const glm::vec2& size,
-                                               const glm::vec4& color, int materialIndex, const glm::mat4& transform)
+void TRCN_CORE_NAMESPACE::Renderer::createQuad(
+    const glm::vec2& position,
+    Sprite* sprite,
+    const glm::vec2& size,
+    const glm::vec4& color,
+    int materialIndex,
+    const glm::mat4& transform,
+    ShadowType shadowType)
 {
     QuadTexCoords texCoords = sprite->GetTexCoords();
     texCoords.Normalize(sprite->GetParent()->GetWidth(), sprite->GetParent()->GetHeight());
 
-    createQuad(position, sprite->GetParent(), size, color, materialIndex, transform,texCoords);
+    createQuad(position, sprite->GetParent(), size, color, materialIndex, transform, texCoords, shadowType);
 }
 
 
@@ -232,8 +205,12 @@ void TRCN_CORE_NAMESPACE::Renderer::CreateTriangle(const TriangleData& triangleD
     }
 }
 
-void TRCN_CORE_NAMESPACE::Renderer::createTriangle(const glm::vec2& position, Texture* texture, TriangleOrientation orientation, const glm::vec2& size,
-                                                   const glm::vec4& color, int materialIndex, const glm::mat4& transform, const TriangleTexCoords& texCoords)
+void TRCN_CORE_NAMESPACE::Renderer::createTriangle(
+    const glm::vec2& position,
+    Texture* texture, TriangleOrientation orientation,
+    const glm::vec2& size,
+    const glm::vec4& color, int materialIndex,
+    const glm::mat4& transform, const TriangleTexCoords& texCoords, ShadowType shadowType)
 {
     if (_triangleBuffer.size() > MaxTrianglesVertices)
     {
@@ -266,23 +243,23 @@ void TRCN_CORE_NAMESPACE::Renderer::createTriangle(const glm::vec2& position, Te
     glm::vec2 p3 = transform * glm::vec4(position.x, position.y + size.y, 1.f, 1.f);
 
 
-    _triangleBuffer.emplace_back(p0, textureIndex, texCoords.Coord0, color, materialIndex, 0.f);
+    _triangleBuffer.emplace_back(p0, textureIndex, texCoords.Coord0, color, materialIndex, 0.f, shadowType);
 
     if (orientation == TriangleOrientation::Orientation_LEFT)
     {
         glm::vec2 p1 = transform * glm::vec4(position.x - size.x, position.y, 1.f, 1.f);
         _triangleBuffer.emplace_back(p1, textureIndex,
-            texCoords.Coord1, color, materialIndex, 0.f);
+            texCoords.Coord1, color, materialIndex, 0.f, shadowType);
     }
     else if (orientation == TriangleOrientation::Orientation_RIGHT)
     {
         glm::vec2 p2 = transform * glm::vec4(position.x + size.x, position.y, 1.f, 1.f);
         _triangleBuffer.emplace_back(p2, textureIndex,
-            texCoords.Coord1, color, materialIndex, 0.f);
+            texCoords.Coord1, color, materialIndex, 0.f, shadowType);
     }
 
     _triangleBuffer.emplace_back(p3, textureIndex,
-        texCoords.Coord2, color, materialIndex, 1.f);
+        texCoords.Coord2, color, materialIndex, 1.f, shadowType);
 }
 
 void TRCN_CORE_NAMESPACE::Renderer::createTriangle(const glm::vec2& position, Sprite* sprite,
@@ -397,6 +374,35 @@ void Trinacria::DSL::Renderer::setupViewProjection(
 
     shader.Bind();
     shader.SetUniformMat4("u_View", viewProjection);
+}
+void Trinacria::DSL::Renderer::setupAttributes()
+{
+    attribPointer(0, 2, GL_FLOAT, sizeof(TRCN_CORE_NAMESPACE::Vertex),
+    (void*)offsetof(TRCN_CORE_NAMESPACE::Vertex, Position));
+
+    glEnableVertexAttribArray(1);
+
+    glVertexAttribIPointer(1, 1, GL_INT, sizeof(TRCN_CORE_NAMESPACE::Vertex),
+        (void*)offsetof(TRCN_CORE_NAMESPACE::Vertex, TextureIndex));
+
+    attribPointer(2, 2, GL_FLOAT, sizeof(TRCN_CORE_NAMESPACE::Vertex),
+        (void*)offsetof(TRCN_CORE_NAMESPACE::Vertex, TexCoords));
+
+    attribPointer(3, 4, GL_FLOAT, sizeof(TRCN_CORE_NAMESPACE::Vertex),
+        (void*)offsetof(TRCN_CORE_NAMESPACE::Vertex, Color));
+
+    glEnableVertexAttribArray(4);
+
+    glVertexAttribIPointer(4, 1, GL_INT, sizeof(TRCN_CORE_NAMESPACE::Vertex),
+        (void*)offsetof(TRCN_CORE_NAMESPACE::Vertex, MaterialIndex));
+
+    attribPointer(5, 1, GL_FLOAT,
+        sizeof(TRCN_CORE_NAMESPACE::Vertex), (void*)offsetof(TRCN_CORE_NAMESPACE::Vertex, Height));
+
+    glEnableVertexAttribArray(6);
+
+    glVertexAttribIPointer(6, 1, GL_INT,
+        sizeof(TRCN_CORE_NAMESPACE::Vertex), (void*)offsetof(TRCN_CORE_NAMESPACE::Vertex, shadowType));
 }
 
 void TRCN_CORE_NAMESPACE::Renderer::EndScene()
@@ -588,18 +594,21 @@ void TRCN_CORE_NAMESPACE::Renderer::CreateQuad(const QuadData& quadData)
     if (quadData.texture != nullptr)
     {
         createQuad(-quadData.transform.Pivot, quadData.texture, glm::vec2(1.f),
-                   quadData.Color, quadData.MaterialIndex, quadData.transform.GetMatrix(), quadData.TexCoords);
+                   quadData.Color, quadData.MaterialIndex, quadData.transform.GetMatrix(),
+                   quadData.TexCoords, quadData.shadowType);
     }
     else if (quadData.sprite != nullptr)
     {
         createQuad(-quadData.transform.Pivot, quadData.sprite, glm::vec2(1.f),
-                   quadData.Color, quadData.MaterialIndex, quadData.transform.GetMatrix());
+                   quadData.Color, quadData.MaterialIndex, quadData.transform.GetMatrix(),
+                   quadData.shadowType);
     }
     // using plain color
     else
     {
         createQuad(-quadData.transform.Pivot, Texture::NO_TEXTURE, glm::vec2(1.f),
-                   quadData.Color, quadData.MaterialIndex, quadData.transform.GetMatrix());
+                   quadData.Color, quadData.MaterialIndex, quadData.transform.GetMatrix(),
+                   quadData.shadowType);
     }
 }
 void TRCN_CORE_NAMESPACE::Renderer::CreateTerrain(

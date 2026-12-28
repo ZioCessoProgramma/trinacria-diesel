@@ -15,6 +15,32 @@
 
 namespace TRCN_CORE_NAMESPACE
 {
+
+    /**
+    * @brief what technique to use to draw shadows
+    */
+
+    enum ShadowType : int
+    {
+        /**
+         * @brief don't draw shadows
+         */
+
+        None = 0,
+
+        /**
+         * @brief draw shadows as if the object has his feet on the ground and is standing over it
+         */
+
+        AngleFromGround = 1,
+
+        /**
+         * @brief draw shadows as if the quad is floating over the ground
+         */
+
+        Blob = 2
+    };
+
 	/**
 	 * @brief struct representing the tex coordinates of a quad
 	 * @note the coordinates should be used by absolute value in 0 to width range for x and 0 to height range for y
@@ -103,9 +129,12 @@ namespace TRCN_CORE_NAMESPACE
 		glm::vec4 Color;
 		int MaterialIndex;
 	    float Height;
+	    ShadowType shadowType;
 
-		Vertex(const glm::vec2& pos, float textureIndex, const glm::vec2& texCoords, const glm::vec4& color, int materialIndex, float height)
-		: Position(pos), TextureIndex(textureIndex), TexCoords(texCoords), Color(color), MaterialIndex(materialIndex), Height(height) { }
+		Vertex(const glm::vec2& pos, float textureIndex, const glm::vec2& texCoords,
+		    const glm::vec4& color, int materialIndex, float height, ShadowType shadowType)
+		: Position(pos), TextureIndex(textureIndex), TexCoords(texCoords), Color(color),
+	    MaterialIndex(materialIndex), Height(height), shadowType(shadowType) { }
 	};
 
 	/**
@@ -339,8 +368,9 @@ namespace TRCN_CORE_NAMESPACE
             const glm::vec4& color = glm::vec4(1.f),
             int materialIndex = 0,
             const glm::mat4& transform = glm::mat4(1.0f),
-            const QuadTexCoords& texCoords = QuadTexCoords(glm::vec2(0.f), glm::vec2(1.f, 0.f), glm::vec2(1.f), glm::vec2(0.f, 1.f))
-        );
+            const QuadTexCoords& texCoords =
+                QuadTexCoords(glm::vec2(0.f), glm::vec2(1.f, 0.f), glm::vec2(1.f), glm::vec2(0.f, 1.f)),
+            ShadowType shadowType = AngleFromGround);
 
 		static void createQuad(
             const glm::vec2& position,
@@ -348,8 +378,8 @@ namespace TRCN_CORE_NAMESPACE
             const glm::vec2& size = glm::vec2(0.5f),
             const glm::vec4& color = glm::vec4(1.f),
             int materialIndex = 0,
-            const glm::mat4& transform = glm::mat4(1.f)
-        );
+            const glm::mat4& transform = glm::mat4(1.f),
+            ShadowType shadowType = AngleFromGround);
 
 
 		// Triangle
@@ -362,8 +392,9 @@ namespace TRCN_CORE_NAMESPACE
             const glm::vec4& color = glm::vec4(1.f),
             int materialIndex = 0,
             const glm::mat4& transform = glm::mat4(1.f),
-            const TriangleTexCoords& texCoords = TriangleTexCoords(glm::vec2(0.f), glm::vec2(1.f, 0.f), glm::vec2(0.f, 1.f))
-        );
+            const TriangleTexCoords& texCoords =
+                TriangleTexCoords(glm::vec2(0.f), glm::vec2(1.f, 0.f), glm::vec2(0.f, 1.f)),
+            ShadowType shadowType = AngleFromGround);
 
 		static void createTriangle(
             const glm::vec2& position,
@@ -382,6 +413,7 @@ namespace TRCN_CORE_NAMESPACE
 
 	    static void bindTextures(Shader& shader);
 	    static void setupViewProjection(Shader& shader, float zoom, const glm::vec2& windowDimensions, const glm::vec2& cameraPos);
+	    static void setupAttributes();
 	};
 
 }

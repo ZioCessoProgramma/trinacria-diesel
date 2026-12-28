@@ -46,6 +46,9 @@ private:
 
 	Trinacria::DSL::SpriteSheet _tinyVillage{ 0.f, 0.f };
 
+    Trinacria::DSL::SpriteSheet _anotherCity {0.f, 0.f};
+    Trinacria::DSL::Sprite _lampPost{&_anotherCity, 2, 2, 1, 2};
+
 	Trinacria::DSL::Sprite _animation[3] = { Trinacria::DSL::Sprite(&_playerAnimationSpriteSheet, 0, 2), Trinacria::DSL::Sprite(&_playerAnimationSpriteSheet, 1, 2),
 		Trinacria::DSL::Sprite(&_playerAnimationSpriteSheet, 2, 2) };
 

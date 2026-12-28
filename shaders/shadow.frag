@@ -9,6 +9,7 @@ uniform sampler2D u_Textures[MAX_TEXTURE_SLOTS];
 in vec2 TexCoords;
 flat in int TextureIndex;
 in vec2 FragPos;
+flat in int ShadowType;
 
 uniform sampler2D u_PointLights;
 uniform sampler2D u_SpotLights;
@@ -40,12 +41,24 @@ SpotLight FetchSpotLight(int index);
 
 void main()
 {
+    if(ShadowType == 0)
+    {
+        discard;
+        return;
+    }
+
     float alpha = 0.7f - SumAllLights(vec3(1.f)).r * 0.5f;
 
     float sunrise = smoothstep(6.f * 90.f / 12.f, 8.f * 90.f / 12.f, u_HourInDegreesInClock) * alpha;
     float sunset = alpha - smoothstep(18.f * 90.f / 12.f, 20.f * 90.f / 12.f, u_HourInDegreesInClock) * alpha;
 
-    FragColor = vec4(0.f, 0.f, 0.f, sunrise * sunset * SampleTexture(TextureIndex, vec2(TexCoords.x, 1 - TexCoords.y)).a * alpha);
+    if(TextureIndex != 0 && SampleTexture(TextureIndex, vec2(TexCoords.x, 1 - TexCoords.y)).a <= 0.9f)
+    {
+        discard;
+        return;
+    }
+
+    FragColor = vec4(0.f, 0.f, 0.f, sunrise * sunset * alpha);
 }
 
 vec3 CalculateLight(vec3 lightPos, float attenuation, vec3 lightColor,

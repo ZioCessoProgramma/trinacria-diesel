@@ -37,7 +37,7 @@ void RendererLayer::OnUpdate(float deltaTime)
         pointLightTransform.Position, 1.f);
 
     Trinacria::DSL::PointLightData pointLight1( glm::vec3(1.f, 1.f, 1.f),
-        pointLightTransform1.Position, 1.f);
+        pointLightTransform1.Position, 4.f);
 
     Trinacria::DSL::SpotLightData spotLight(glm::vec3(1.f), spotLightTransform.Position,
         glm::vec2(-1.f, 1.f), 1.f,
@@ -96,7 +96,7 @@ void RendererLayer::OnUpdate(float deltaTime)
     // Ground
 
     Trinacria::DSL::Transform ground(glm::vec2(0.f), glm::vec2(100.f));
-    Trinacria::DSL::QuadData groundData(ground, glm::vec4(1.f), 2);
+    Trinacria::DSL::QuadData groundData(ground, Trinacria::DSL::ShadowType::None, glm::vec4(1.f), 2);
 
     //Trinacria::DSL::Renderer::CreateQuad(groundData);
 
@@ -109,16 +109,16 @@ void RendererLayer::OnUpdate(float deltaTime)
 
     for (int x = 0; x < 11; x++)
     {
-	for (int y = 0; y < 13; y++)
-	{
-	    Trinacria::DSL::Texture* tex = i % 2 == 0 ? &_grey : &_purple;
+	    for (int y = 0; y < 13; y++)
+	    {
+	        Trinacria::DSL::Texture* tex = i % 2 == 0 ? &_grey : &_purple;
 
-	    Trinacria::DSL::Transform transform(glm::vec2(x * size, y * size));
-	    Trinacria::DSL::QuadData data(transform, tex);
+	        Trinacria::DSL::Transform transform(glm::vec2(x * size, y * size));
+	        Trinacria::DSL::QuadData data(transform, tex, Trinacria::DSL::Blob);
 
-	    Trinacria::DSL::Renderer::CreateQuad(data);
-	    i++;
-	}
+	        Trinacria::DSL::Renderer::CreateQuad(data);
+	        i++;
+	    }
     }
 
 
@@ -127,7 +127,7 @@ void RendererLayer::OnUpdate(float deltaTime)
     Trinacria::DSL::Transform transform1(glm::vec2(0.5f), glm::vec2(4.f),
 	    glfwGetTime() * 60);
 
-    Trinacria::DSL::QuadData grassData(transform1, glm::vec4(0.1f, 0.6f, 0.1f, 1.f));
+    Trinacria::DSL::QuadData grassData(transform1, Trinacria::DSL::AngleFromGround, glm::vec4(0.1f, 0.6f, 0.1f, 1.f));
 
     Trinacria::DSL::Renderer::CreateQuad(grassData);
 
@@ -144,25 +144,27 @@ void RendererLayer::OnUpdate(float deltaTime)
 
     {
 	    Trinacria::DSL::Transform transform(glm::vec2(3.f), glm::vec2(6.f), 0.f, glm::vec2(0.f));
-	    Trinacria::DSL::QuadData data(transform, glm::vec4(0.7f, 0.2f, 0.2f, 1.f), 1);
+	    Trinacria::DSL::QuadData data(transform, Trinacria::DSL::AngleFromGround,glm::vec4(0.7f, 0.2f, 0.2f, 1.f), 1);
 
 	    Trinacria::DSL::Renderer::CreateQuad(data);
     }
 
     // Player
 
-    _playerAnimation.Play(deltaTime, _playerPos, glm::vec4(color, 1.f));
+    _playerAnimation.Play(deltaTime, { _playerPos, Trinacria::DSL::ShadowType::AngleFromGround, glm::vec4(color, 1.f)});
 
     // Triangle
 
     {
 	    Trinacria::DSL::Transform transform(glm::vec2(-4.f), glm::vec2(4.f), sin(glfwGetTime()) * 20);
 
-	    Trinacria::DSL::TriangleData data(transform, Trinacria::DSL::Texture::NO_TEXTURE,
+	    Trinacria::DSL::TriangleData data(transform, Trinacria::DSL::AngleFromGround,
 		    0, Trinacria::DSL::TriangleOrientation::Orientation_RIGHT, glm::vec4(0.2f, 0.2f, 0.6f, 1.f));
 
 	    Trinacria::DSL::Renderer::CreateTriangle(data);
     }
+
+    Trinacria::DSL::Renderer::CreateQuad(Trinacria::DSL::QuadData({glm::vec2(3.f, -3.f), {0.5f, 1.f}}, &_lampPost));
 
     // Point light
 
@@ -178,7 +180,7 @@ void RendererLayer::OnUpdate(float deltaTime)
 
     {
 	    Trinacria::DSL::Transform transform(glm::vec2(3.15f, 3.15f));
-	    Trinacria::DSL::TriangleData data_(transform, 0, Trinacria::DSL::TriangleOrientation::Orientation_RIGHT,
+	    Trinacria::DSL::TriangleData data_(transform, Trinacria::DSL::AngleFromGround, 0, Trinacria::DSL::TriangleOrientation::Orientation_RIGHT,
 		    glm::vec4(0.0f, 1.f, 0.0f, 0.6f));
 
 	    Trinacria::DSL::Renderer::CreateTriangle(data_);
@@ -197,7 +199,9 @@ void RendererLayer::OnUpdate(float deltaTime)
 
     Trinacria::DSL::HUD::EndHUD();
 
-    Trinacria::DSL::LightSystem::ProgressHour(3600 / 2, deltaTime);
+    //Trinacria::DSL::LightSystem::ProgressHour(3600 / 2, deltaTime);
+
+    Trinacria::DSL::LightSystem::Hour = 15;
 
     Trinacria::DSL::Renderer::DrawShadows(Application::Get()->GetWindowDimensions(), _cameraData.CameraPos, _cameraData.Zoom);
     Trinacria::DSL::Renderer::Draw(Application::Get()->GetWindowDimensions(), _cameraData.CameraPos, _cameraData.Zoom);
@@ -223,6 +227,11 @@ void RendererLayer::OnAttach()
 
     _tinyVillage.CellWidth = (float) _tinyVillage.GetWidth() / 12.f;
     _tinyVillage.CellHeight = (float) _tinyVillage.GetHeight() / 11.f;
+
+    _anotherCity.LoadTexture("assets/textures/kenney_city.png", GL_NEAREST);
+
+    _anotherCity.CellWidth = (float) _anotherCity.GetWidth() / 12.f;
+    _anotherCity.CellHeight = (float) _anotherCity.GetHeight() / 11.f;
 
     _playerAnimation.Init(_animation, 3, 12);
 
