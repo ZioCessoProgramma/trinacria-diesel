@@ -7,6 +7,7 @@ layout(location = 3) in vec4 a_Color;
 layout(location = 4) in int a_MaterialIndex;
 layout(location = 5) in float a_Height;
 layout(location = 6) in int a_ShadowType;
+layout(location = 7) in float a_HeightFromGround;
 
 uniform mat4 u_View;
 

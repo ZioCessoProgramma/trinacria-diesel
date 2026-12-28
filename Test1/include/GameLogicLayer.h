@@ -23,7 +23,15 @@ private:
 	glm::vec3 _cameraPos{ 0.f };
 	glm::vec2 _playerPos{ -1.5f };
 
+    const float START_PLAYER_HEIGHT = 0.2f;
+    const float AFTER_JUMP_PLAYER_HEIGHT = 0.8f;
+
 	bool _wasInDangerZone = false;
+
+    float _playerHeight = START_PLAYER_HEIGHT;
+
+    bool _isGoingUp = false;
+    bool _isGoingDown = false;
 
 	void keyBoardInput(const Trinacria::DSL::KeyboardEvent&);
 };

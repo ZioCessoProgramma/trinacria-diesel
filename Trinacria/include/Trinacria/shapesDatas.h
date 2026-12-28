@@ -17,36 +17,46 @@ namespace TRCN_CORE_NAMESPACE
          * @brief constructor for quad with textures
          * @param transform the transform of the quad, it contains position, scale, rotation etc...
          * @param texture the texture of the quad
+         * @param shadowType the type of the shadow
          * @param materialIndex the index of the desired material
+         * @param heightFromGround by how much is the quad floating
          * @param color the color of the quad, it'll be multiplied with the texture color e.j. if the color is set to red the texture will appear red-ish
          * @note use this only when dealing with textured quads. If it is plain color omit the texture parameter, it has a special constructor
          */
 
         QuadData(const Transform& transform, Texture* texture, ShadowType shadowType = AngleFromGround,
-            const glm::vec4& color = glm::vec4(1.f), int materialIndex = 0) :
-            transform(transform), texture(texture), Color(color), MaterialIndex(materialIndex), shadowType{shadowType} { }
+            const glm::vec4& color = glm::vec4(1.f), int materialIndex = 0, float heightFromGround = 0.f) :
+            transform(transform), texture(texture), Color(color), MaterialIndex(materialIndex), shadowType{shadowType},
+HeightFromGround(heightFromGround) { }
 
         /**
          * @brief constructor for quad with sprites
          * @param transform the transform of the quad, it contains position, scale, rotation etc...
          * @param sprite the sprite of the quad
+         * @param shadowType the type of the shadow
          * @param materialIndex the index of the desired material
          * @param color the color of the quad, it'll be multiplied with the sprite color e.j. if the color is set to red the sprite will appear red-ish
+         * @param heightFromGround by how much is the quad floating
          * @note use this only when dealing with sprite quads. If it is plain color omit the sprite parameter, it has a special constructor
          */
 
-        QuadData(const Transform& transform, Sprite* sprite, ShadowType shadowType = AngleFromGround, int materialIndex = 0, const glm::vec4& color = glm::vec4(1.f)) :
-            transform(transform), sprite(sprite), Color(color), MaterialIndex(materialIndex), shadowType{shadowType}{ }
+        QuadData(const Transform& transform, Sprite* sprite, ShadowType shadowType = AngleFromGround, int materialIndex = 0,
+            const glm::vec4& color = glm::vec4(1.f), float heightFromGround = 0.f) :
+            transform(transform), sprite(sprite), Color(color), MaterialIndex(materialIndex),
+        shadowType{shadowType}, HeightFromGround(heightFromGround) { }
 
         /**
          * @brief the constructor for plain color quads
          * @param transform the transform of the quad, it contains position, scale, rotation etc...
          * @param color the color of the quad
          * @param materialIndex the index of the desired material
+         * @param shadowType the type of the shadow
+         * @param heightFromGround by how much is the quad floating
          */
 
-        QuadData(const Transform& transform, ShadowType shadowType = AngleFromGround, const glm::vec4& color = glm::vec4(1.f), int materialIndex = 0) :
-            transform(transform), Color(color), MaterialIndex(materialIndex), shadowType{shadowType} { }
+        QuadData(const Transform& transform, ShadowType shadowType = AngleFromGround,
+            const glm::vec4& color = glm::vec4(1.f), int materialIndex = 0, float heightFromGround = 0.f) :
+            transform(transform), Color(color), MaterialIndex(materialIndex), shadowType{shadowType}, HeightFromGround(heightFromGround) { }
 
         QuadData() = default;
 
@@ -94,6 +104,12 @@ namespace TRCN_CORE_NAMESPACE
          */
 
         ShadowType shadowType;
+
+        /**
+         * @brief by how much is the quad floating
+         */
+
+        float HeightFromGround;
     };
 
     /**
@@ -108,15 +124,16 @@ namespace TRCN_CORE_NAMESPACE
          * @param materialIndex the index of the desired material
          * @param orientation the orientation of the triangle
          * @param color the color of the triangle, it'll be multiplied with the texture color e.j. if the color is set to red the texture will appear red-ish
+         * @param heightFromGround by how much is the triangle floating
          * @note use this only when dealing with textured triangles. If it is plain color omit the texture parameter, it has a special constructor
          */
 
         TriangleData(const Transform& transform, Texture* texture, ShadowType shadowType = AngleFromGround,
             int materialIndex = 0,
             TriangleOrientation orientation = TriangleOrientation::Orientation_RIGHT,
-            const glm::vec4& color = glm::vec4(1.f)) :
+            const glm::vec4& color = glm::vec4(1.f), float heightFromGround = 0.f) :
                 transform(transform), texture(texture), Orientation(orientation),
-        Color(color), MaterialIndex(materialIndex), shadowType(shadowType) { }
+        Color(color), MaterialIndex(materialIndex), shadowType(shadowType), HeightFromGround(heightFromGround) { }
 
         /**
          * @brief constructor for triangle with sprite
@@ -125,15 +142,16 @@ namespace TRCN_CORE_NAMESPACE
          * @param materialIndex the index of the desired material
          * @param orientation the orientation of the triangle
          * @param color the color of the triangle, it'll be multiplied with the sprite color e.j. if the color is set to red the sprite will appear red-ish
+         * @param heightFromGround by how much is the triangle floating
          * @note use this only when dealing with sprite triangles. If it is plain color omit the sprite parameter, it has a special constructor
          */
 
         TriangleData(const Transform& transform,
             Sprite* sprite, ShadowType shadowType = AngleFromGround, int materialIndex = 0,
             TriangleOrientation orientation = TriangleOrientation::Orientation_RIGHT,
-            const glm::vec4& color = glm::vec4(1.f)) :
+            const glm::vec4& color = glm::vec4(1.f), float heightFromGround = 0.f) :
                 transform(transform), sprite(sprite), Orientation(orientation),
-        Color(color), MaterialIndex(materialIndex), shadowType(shadowType) { }
+        Color(color), MaterialIndex(materialIndex), shadowType(shadowType), HeightFromGround(heightFromGround) { }
 
         /**
          * @brief constructor for triangle with sprite
@@ -141,14 +159,15 @@ namespace TRCN_CORE_NAMESPACE
          * @param materialIndex the index of the desired material
          * @param orientation the orientation of the triangle
          * @param color the color of the triangle
+         * @param heightFromGround by how much is the triangle floating
          */
 
         TriangleData(const Transform& transform, ShadowType shadowType = AngleFromGround,
             int materialIndex = 0,
             TriangleOrientation orientation = TriangleOrientation::Orientation_RIGHT,
-            const glm::vec4& color = glm::vec4(1.f)) :
+            const glm::vec4& color = glm::vec4(1.f), float heightFromGround = 0.f) :
             transform(transform), Orientation(orientation), Color(color),
-        MaterialIndex(materialIndex), shadowType(shadowType) { }
+        MaterialIndex(materialIndex), shadowType(shadowType), HeightFromGround(heightFromGround) { }
 
         TriangleData() = default;
 
@@ -202,5 +221,11 @@ namespace TRCN_CORE_NAMESPACE
          */
 
         ShadowType shadowType;
+
+        /**
+         * @brief by how much is the quad floating
+         */
+
+        float HeightFromGround;
     };
 }

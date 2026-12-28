@@ -151,7 +151,7 @@ void RendererLayer::OnUpdate(float deltaTime)
 
     // Player
 
-    _playerAnimation.Play(deltaTime, { _playerPos, Trinacria::DSL::ShadowType::AngleFromGround, glm::vec4(color, 1.f)});
+    _playerAnimation.Play(deltaTime, { _playerPos + glm::vec2(0.f, _playerHeight), Trinacria::DSL::ShadowType::Blob, glm::vec4(color, 1.f), 0, _playerHeight});
 
     // Triangle
 

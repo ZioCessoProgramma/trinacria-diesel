@@ -130,11 +130,12 @@ namespace TRCN_CORE_NAMESPACE
 		int MaterialIndex;
 	    float Height;
 	    ShadowType shadowType;
+	    float HeightFromGround;
 
 		Vertex(const glm::vec2& pos, float textureIndex, const glm::vec2& texCoords,
-		    const glm::vec4& color, int materialIndex, float height, ShadowType shadowType)
+		    const glm::vec4& color, int materialIndex, float height, ShadowType shadowType, float heightFromGround)
 		: Position(pos), TextureIndex(textureIndex), TexCoords(texCoords), Color(color),
-	    MaterialIndex(materialIndex), Height(height), shadowType(shadowType) { }
+	    MaterialIndex(materialIndex), Height(height), shadowType(shadowType), HeightFromGround(heightFromGround) { }
 	};
 
 	/**
@@ -370,7 +371,8 @@ namespace TRCN_CORE_NAMESPACE
             const glm::mat4& transform = glm::mat4(1.0f),
             const QuadTexCoords& texCoords =
                 QuadTexCoords(glm::vec2(0.f), glm::vec2(1.f, 0.f), glm::vec2(1.f), glm::vec2(0.f, 1.f)),
-            ShadowType shadowType = AngleFromGround);
+            ShadowType shadowType = AngleFromGround,
+            float heightFromGround = 0);
 
 		static void createQuad(
             const glm::vec2& position,
@@ -379,7 +381,8 @@ namespace TRCN_CORE_NAMESPACE
             const glm::vec4& color = glm::vec4(1.f),
             int materialIndex = 0,
             const glm::mat4& transform = glm::mat4(1.f),
-            ShadowType shadowType = AngleFromGround);
+            ShadowType shadowType = AngleFromGround,
+            float heightFromGround = 0);
 
 
 		// Triangle
@@ -394,7 +397,8 @@ namespace TRCN_CORE_NAMESPACE
             const glm::mat4& transform = glm::mat4(1.f),
             const TriangleTexCoords& texCoords =
                 TriangleTexCoords(glm::vec2(0.f), glm::vec2(1.f, 0.f), glm::vec2(0.f, 1.f)),
-            ShadowType shadowType = AngleFromGround);
+            ShadowType shadowType = AngleFromGround,
+            float heightFromGround = 0);
 
 		static void createTriangle(
             const glm::vec2& position,
@@ -403,8 +407,9 @@ namespace TRCN_CORE_NAMESPACE
             const glm::vec2& size = glm::vec2(0.5f),
             const glm::vec4& color = glm::vec4(1.f),
             int materialIndex = 0,
-            const glm::mat4& transform = glm::mat4(1.f)
-        );
+            const glm::mat4& transform = glm::mat4(1.f),
+            ShadowType shadowType = AngleFromGround,
+            float heightFromGround = 0);
 
 		static void drawInScreen(Shader& screenShader);
 	    static void initScreen();

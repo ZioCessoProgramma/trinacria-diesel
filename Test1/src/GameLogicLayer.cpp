@@ -20,8 +20,33 @@ void GameLogicLayer::OnUpdate(float deltaTime)
 		_wasInDangerZone = false;
 	}
 
+
+    if (_isGoingUp && _playerHeight < AFTER_JUMP_PLAYER_HEIGHT && _playerHeight >= START_PLAYER_HEIGHT)
+    {
+        _playerHeight += 3.2f * deltaTime;
+    }
+    else if (_playerHeight >= START_PLAYER_HEIGHT && (_isGoingUp || _isGoingDown))
+    {
+        _isGoingUp = false;
+        _isGoingDown = true;
+        _playerHeight -= 3.2f * deltaTime;
+    }
+    else if (_playerHeight <= START_PLAYER_HEIGHT)
+    {
+        _isGoingDown = false;
+        _isGoingUp = false;
+
+        _playerHeight = START_PLAYER_HEIGHT;
+    }
+
+    TRCN_LOG_COUT("isGoingDown");
+    TRCN_LOG_COUT(_isGoingDown);
+    TRCN_LOG_COUT("isGoingUp");
+    TRCN_LOG_COUT(_isGoingUp);
+
 	layer->SetCameraData({ _cameraPos, ZOffset / 10 });
 	layer->SetPlayerPos(_playerPos - glm::vec2(0.25f));
+    layer->SetPlayerHeight(_playerHeight);
 }
 
 void GameLogicLayer::OnAttach()
@@ -88,5 +113,10 @@ void GameLogicLayer::keyBoardInput(const Trinacria::DSL::KeyboardEvent& event)
 	{
 		_playerPos.x += speed * deltaTime;
 	}
-	
+
+    if (key == KeyValue::Key_SPACE && type == InputEventType::Clicked)
+    {
+        _isGoingUp = true;
+    }
+
 }

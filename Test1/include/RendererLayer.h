@@ -27,6 +27,7 @@ public:
 
 	void SetCameraData(const CameraData& cameraData);
 	void SetPlayerPos(glm::vec2 playerPos);
+    void SetPlayerHeight(float playerHeight) { _playerHeight = playerHeight; };
 
 	static void OnEnteredDangerZone(const DangerZoneEnteredEvent& event);
 
@@ -67,5 +68,7 @@ private:
 
     Trinacria::DSL::Transform _buttonTransform1 = Trinacria::DSL::Transform(glm::vec2(0.9f, 0.f),
     glm::vec2(0.1f, 0.1f), 0, glm::vec2(1.f, 0.f));
+
+    float _playerHeight = 0.f;
 };
 

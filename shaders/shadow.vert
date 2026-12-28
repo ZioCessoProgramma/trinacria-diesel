@@ -7,6 +7,7 @@ layout(location = 3) in vec4 a_Color;
 layout(location = 4) in int a_MaterialIndex;
 layout(location = 5) in float a_Height;
 layout(location = 6) in int a_ShadowType; // 0 = None; 1 = AngleFromGround; 2 = Blob;
+layout(location = 7) in float a_HeightFromGround;
 
 uniform mat4 u_View;
 uniform float u_HourInDegreesInClock;
@@ -43,13 +44,11 @@ void main()
 
 void Blob()
 {
-    float heightFromGround = 0.8f;
-
     float angle = radians(u_HourInDegreesInClock);
-    float groundY = a_Pos.y - heightFromGround;
+    float groundY = a_Pos.y - a_HeightFromGround;
 
-    vec2 pos = vec2(a_Pos.x + heightFromGround / 1.1f * cos(angle),
-    groundY + heightFromGround / 1.1f * sin(angle));
+    vec2 pos = vec2(a_Pos.x + a_HeightFromGround / 1.1f * cos(angle),
+    groundY + a_HeightFromGround  / 1.1f * sin(angle));
 
 
     gl_Position = u_View * vec4(pos, 0.f, 1.f);
@@ -57,8 +56,8 @@ void Blob()
 
 void AngleGround()
 {
-    vec2 pos = vec2(a_Pos.x + a_TexCoords.y / 1.1f * cos(radians(u_HourInDegreesInClock)),
-    a_Pos.y + a_TexCoords.y / 1.1f * sin(radians(u_HourInDegreesInClock)) / 4.f);
+    vec2 pos = vec2(a_Pos.x + a_Height / 1.1f * cos(radians(u_HourInDegreesInClock)),
+    a_Pos.y + a_Height / 1.1f * sin(radians(u_HourInDegreesInClock)) / 4.f);
 
     gl_Position = u_View * vec4(pos, 0.f, 1.f);
 }
