@@ -100,7 +100,7 @@ void TRCN_CORE_NAMESPACE::Renderer::Init(const glm::vec2& windowDimensions, GLFW
 
 void TRCN_CORE_NAMESPACE::Renderer::LoadDefaultShaders()
 {
-    ShaderProgram.LoadDefaultShader(ShaderType::Quad);
+    _objectShader.LoadDefaultShader(ShaderType::Quad);
     _screenShader.LoadDefaultShader(ShaderType::Screen);
     _shadowShader.LoadDefaultShader(ShaderType::Shadow);
 }
@@ -439,8 +439,8 @@ void TRCN_CORE_NAMESPACE::Renderer::EndScene()
 
 void TRCN_CORE_NAMESPACE::Renderer::Draw(Shader& screenShader, const glm::vec2& windowDimensions, const glm::vec2& cameraPos, float zoom)
 {
-    bindTextures(ShaderProgram);
-    setupViewProjection(ShaderProgram, zoom, windowDimensions, cameraPos);
+    bindTextures(_objectShader);
+    setupViewProjection(_objectShader, zoom, windowDimensions, cameraPos);
     drawHelper(zoom, windowDimensions, cameraPos);
 
     Texture::ClearTextureSlots();
@@ -452,8 +452,8 @@ void TRCN_CORE_NAMESPACE::Renderer::Draw(Shader& screenShader, const glm::vec2& 
 
 void TRCN_CORE_NAMESPACE::Renderer::Draw(const glm::vec2& windowDimensions, const glm::vec2& cameraPos, float zoom)
 {
-    bindTextures(ShaderProgram);
-    setupViewProjection(ShaderProgram, zoom, windowDimensions, cameraPos);
+    bindTextures(_objectShader);
+    setupViewProjection(_objectShader, zoom, windowDimensions, cameraPos);
     drawHelper(zoom, windowDimensions, cameraPos);
 
     Texture::ClearTextureSlots();
@@ -577,7 +577,7 @@ void TRCN_CORE_NAMESPACE::Renderer::Cleanup()
     _screenOpenGLBuffer.Cleanup();
     _triangleOpenGLBuffer.Cleanup();
 
-    glDeleteProgram(ShaderProgram.GetShaderProgram());
+    glDeleteProgram(_objectShader.GetShaderProgram());
 
 
     _frameBuffer.Cleanup();

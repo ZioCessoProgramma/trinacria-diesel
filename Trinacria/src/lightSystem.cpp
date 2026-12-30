@@ -20,8 +20,8 @@ std::array<float, TRCN_CORE_NAMESPACE::LightSystem::MAX_DIRECTIONAL_LIGHTS * 8> 
 
 void Trinacria::DSL::LightSystem::InitFrame(float strength)
 {
-    Renderer::ShaderProgram.Bind();
-    Renderer::ShaderProgram.SetUniformFloat("u_AmbientStrength", strength);
+    Renderer::GetObjectShader().Bind();
+    Renderer::GetObjectShader().SetUniformFloat("u_AmbientStrength", strength);
 
     memset(_pointLights.data(), 0, sizeof(_pointLights));
 
@@ -54,7 +54,7 @@ void Trinacria::DSL::LightSystem::Init()
 
 void Trinacria::DSL::LightSystem::SetViewPos(glm::vec2 viewPos)
 {
-    Renderer::ShaderProgram.SetUniformVec2("u_ViewPos", viewPos);
+    Renderer::GetObjectShader().SetUniformVec2("u_ViewPos", viewPos);
 }
 
 void Trinacria::DSL::LightSystem::SetupLight(const PointLightData& lightData)
@@ -112,19 +112,19 @@ void Trinacria::DSL::LightSystem::Done()
 {
     _pointTexture.BoundSubImage(GL_RGBA, MAX_POINT_LIGHTS * 2, 1, GL_FLOAT, _pointLights.data());
 
-    Renderer::ShaderProgram.Bind();
+    Renderer::GetObjectShader().Bind();
 
-    Renderer::ShaderProgram.SetUniformInt("u_PointLights",
+    Renderer::GetObjectShader().SetUniformInt("u_PointLights",
         _pointTexture.GetTextureChosenSlot() - GL_TEXTURE0);
 
     _spotTexture.BoundSubImage(GL_RGBA, MAX_SPOT_LIGHTS * 3, 1, GL_FLOAT, _spotLights.data());
 
-    Renderer::ShaderProgram.SetUniformInt("u_SpotLights",
+    Renderer::GetObjectShader().SetUniformInt("u_SpotLights",
         _spotTexture.GetTextureChosenSlot() - GL_TEXTURE0);
 
     _directionalTexture.BoundSubImage(GL_RGBA, MAX_DIRECTIONAL_LIGHTS * 2, 1, GL_FLOAT, _dirLights.data());
 
-    Renderer::ShaderProgram.SetUniformInt("u_DirLights",
+    Renderer::GetObjectShader().SetUniformInt("u_DirLights",
         _directionalTexture.GetTextureChosenSlot() - GL_TEXTURE0);
 
     Renderer::GetShadowShader().Bind();
@@ -143,8 +143,8 @@ void Trinacria::DSL::LightSystem::Done()
     memset(_pointLights.data(), 0, sizeof(_pointLights));
     memset(_spotLights.data(), 0, sizeof(_spotLights));
 
-    Renderer::ShaderProgram.Bind();
-    Renderer::ShaderProgram.SetUniformFloat("u_Hour", Hour);
+    Renderer::GetObjectShader().Bind();
+    Renderer::GetObjectShader().SetUniformFloat("u_Hour", Hour);
 }
 
 void Trinacria::DSL::LightSystem::Cleanup()

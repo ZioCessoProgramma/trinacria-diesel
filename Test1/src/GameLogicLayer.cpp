@@ -39,11 +39,6 @@ void GameLogicLayer::OnUpdate(float deltaTime)
         _playerHeight = START_PLAYER_HEIGHT;
     }
 
-    TRCN_LOG_COUT("isGoingDown");
-    TRCN_LOG_COUT(_isGoingDown);
-    TRCN_LOG_COUT("isGoingUp");
-    TRCN_LOG_COUT(_isGoingUp);
-
 	layer->SetCameraData({ _cameraPos, ZOffset / 10 });
 	layer->SetPlayerPos(_playerPos - glm::vec2(0.25f));
     layer->SetPlayerHeight(_playerHeight);

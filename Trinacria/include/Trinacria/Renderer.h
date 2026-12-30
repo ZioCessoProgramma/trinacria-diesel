@@ -311,13 +311,19 @@ namespace TRCN_CORE_NAMESPACE
          * @return the screen shader program
          */
 
-	    static Shader& GetScreenShader() { return _screenShader; };
+	    static Shader& GetScreenShader() { return _screenShader; }
+
+	    /**
+         * @brief return the object shader program. You don't need to touch, touch it only if you know what you're doing
+         * @return the object shader program
+         */
+
+	    static Shader& GetObjectShader() { return _objectShader; };
 
 		/**
 		 * @brief the shader's <<manager>>
 		 */
 	    
-	    inline static Shader ShaderProgram;
 
 		static constexpr size_t MaxQuads = 1000;
 		static constexpr size_t MaxQuadVertices = MaxQuads * 4;
@@ -356,6 +362,9 @@ namespace TRCN_CORE_NAMESPACE
 	    inline static uint32_t _samplesUsed;
 
 	    inline static Shader _shadowShader;
+
+	    inline static Shader _objectShader;
+
 
 		static void attribPointer(uint32_t location, uint32_t nParameters, uint32_t parameterType,
 			size_t stride, void* offsetFromOrigin);
