@@ -97,6 +97,38 @@ void TRCN_CORE_NAMESPACE::Renderer::Init(const glm::vec2& windowDimensions, GLFW
 
     Shader::loadMaxTextures();
 }
+GLFWwindow* Trinacria::DSL::Renderer::CreateWindow(const glm::vec2& windowDimensions, const std::string& title)
+{
+    TRCN_DEPEND_START("Create Window");
+
+    TRCN_DEPEND_ASSERT_MSG(glfwInit(), "Unable to init glfw");
+
+    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
+    glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
+    glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
+
+
+    GLFWwindow* window = glfwCreateWindow(windowDimensions.x, windowDimensions.y, title.c_str(), nullptr, nullptr);
+
+    if (window == nullptr)
+    {
+        std::cerr << "Unable to create window" << std::endl;
+        glfwTerminate();
+    }
+
+    glfwMakeContextCurrent(window);
+
+    if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress))
+    {
+        std::cerr << "glad init did not go as expected" << std::endl;
+        glfwDestroyWindow(window);
+        glfwTerminate();
+    }
+
+    glViewport(0, 0, windowDimensions.x, windowDimensions.y);
+
+    return window;
+}
 
 void TRCN_CORE_NAMESPACE::Renderer::LoadDefaultShaders()
 {

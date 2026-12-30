@@ -90,32 +90,8 @@ glm::vec2 Application::GetWindowDimensions()
 
 void Application::Init()
 {
-	if (!glfwInit())
-	{
-		std::cerr << "ERROR: GLFW was not initialized correctly" << std::endl;
-	}
 
-	glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
-	glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
-	glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
-
-
-	_window = glfwCreateWindow(_windowWidth, _windowHeight, "Test1 window", NULL, NULL);
-
-	if (_window == NULL)
-	{
-		std::cerr << "ERROR: creating window did not go as expected" << std::endl;
-		glfwTerminate();
-	}
-
-	glfwMakeContextCurrent(_window);
-
-	if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress))
-	{
-		std::cerr << "ERROR: GLAD init did not go as expected" << std::endl;
-		glfwDestroyWindow(_window);
-		glfwTerminate();
-	}
+    _window = Trinacria::DSL::Renderer::CreateWindow({800, 600}, "Test1 window");
 
 	glfwSetFramebufferSizeCallback(_window, [](GLFWwindow* window, int width, int height) 
 		{
@@ -126,6 +102,4 @@ void Application::Init()
 		});
 
 	glfwSetScrollCallback(_window, scrollCallback);
-
-	glViewport(0, 0, _windowWidth, _windowHeight);
 }

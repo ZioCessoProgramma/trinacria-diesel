@@ -161,6 +161,8 @@ namespace TRCN_CORE_NAMESPACE
 		 */
 		static void Init(const glm::vec2& windowDimensions, GLFWwindow* window, bool antiAliasing = false);
 
+	    static GLFWwindow* CreateWindow(const glm::vec2& windowDimensions, const std::string& title);
+
         /**
          * @brief a function that loads the default set of shaders
          */
